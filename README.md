@@ -46,7 +46,7 @@ Home marks these "not set up yet". Hover a tile to see what it needs.
 
 `%APPDATA%\ivri`. Delete that folder and Ivri starts fresh.
 
-Ask runs Claude Code in "open and read" mode. Settings, Claude can let it edit files too.
+Ask runs Claude Code in "open and read" mode. Settings can let it edit files too.
 
 ## Changing it
 

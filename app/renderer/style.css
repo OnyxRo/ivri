@@ -260,7 +260,6 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 /* ---------- Settings ---------- */
 .settings { overflow-y: auto; margin: 0 -4px; padding: 0 4px; scrollbar-width: thin; }
 .settings .section { margin-top: 12px; }
-.settings .settings-search { position: sticky; top: 0; z-index: 2; margin: 2px 0 4px; background: var(--solid-fill); }
 .settings [hidden] { display: none !important; }
 .srow { min-height: 36px; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 8px; font-size: 13px; }
 .srow .muted { color: var(--muted); font-size: 12px; }
@@ -411,4 +410,3 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .p-head h2 { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .p-head > .ibtn { flex: none; }
 .p-head .p-lock.is-on { color: var(--accent); }
-.settings .settings-search { flex: none; height: 36px; margin-bottom: 8px; }

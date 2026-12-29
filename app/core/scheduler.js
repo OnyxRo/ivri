@@ -201,6 +201,7 @@ function createScheduler({
       servers: Array.isArray(job.servers) ? job.servers.map(String) : [],
       important: !!job.important,
       enabledByDefault: job.enabled !== false,
+      builtIn: !!job.builtIn, // always on
     };
     jobs.set(id, j);
     if (!stateOf(id).since) patch(id, { since: now() });
@@ -208,7 +209,7 @@ function createScheduler({
     return id;
   }
 
-  const enabled = (j) => { const e = stateOf(j.id).enabled; return e === undefined ? j.enabledByDefault : !!e; };
+  const enabled = (j) => { if (j.builtIn) return true; const e = stateOf(j.id).enabled; return e === undefined ? j.enabledByDefault : !!e; };
 
   // The limit counts only time the computer is awake. A plain timer counted
   // a night's sleep too and stopped a refresh that had barely run.
@@ -309,7 +310,7 @@ function createScheduler({
     const st = stateOf(j.id);
     const on = enabled(j);
     return {
-      id: j.id, owner: j.owner, label: j.label, schedule: describe(j.schedule), servers: j.servers, important: j.important,
+      id: j.id, owner: j.owner, label: j.label, schedule: describe(j.schedule), servers: j.servers, important: j.important, builtIn: j.builtIn,
       enabled: on, running: running.has(j.id) || locks.heldElsewhere(j.id),
       next: on ? nextRun(j.schedule, st, now()) : null,
       lastRun: st.lastRun || null, lastResult: st.lastResult || null, lastMessage: st.lastMessage || "",
@@ -325,6 +326,7 @@ function createScheduler({
     get: (id) => (jobs.has(id) ? view(jobs.get(id)) : null),
     setEnabled(id, on) {
       if (!jobs.has(id)) throw new Error(`No job called ${id}`);
+      if (jobs.get(id).builtIn) throw new Error(`${jobs.get(id).label} is always on`);
       // Turning a job back on doesn't make it catch up on what it skipped while off
       patch(id, on ? { enabled: true, since: now() } : { enabled: false });
       log.info("job turned " + (on ? "on" : "off"), { id });

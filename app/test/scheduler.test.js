@@ -228,6 +228,18 @@ test("Run now while running joins the same run; turning a job off stops it being
   assert.equal(fmt(sch.get("x.a").next), "2026-11-10 3:00");
 });
 
+test("a built-in job is always on, even if it was turned off before", async (t) => {
+  const { sch, set } = make(t);
+  let runs = 0;
+  const job = { id: "a", schedule: { daily: "03:00" }, builtIn: true, run: () => { runs++; } };
+  sch.register("x", job);
+  assert.throws(() => sch.setEnabled("x.a", false), /always on/);
+  assert.equal(sch.get("x.a").builtIn, true);
+  set(local(2026, 11, 9, 3, 1));
+  await sch.tick();
+  assert.equal(runs, 1);
+});
+
 test("a job another copy of Ivri is running is left alone; a stale lock is cleared", async (t) => {
   const { sch, dir, set } = make(t);
   let runs = 0;

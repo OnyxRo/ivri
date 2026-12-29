@@ -49,7 +49,7 @@ function taskXml({ schedules, command, args = "", workingDir = "", start }) {
   if (!t.length) return null;
   return `<?xml version="1.0" encoding="UTF-16"?>
 <Task version="1.2" xmlns="http://schemas.microsoft.com/windows/2004/02/mit/task">
-  <RegistrationInfo><Description>Starts Ivri to run its nightly jobs (data refresh, bank sync, backups, the monthly memo) when Ivri isn't already running. Managed by Ivri: Settings, Scheduled jobs.</Description></RegistrationInfo>
+  <RegistrationInfo><Description>Starts Ivri to run its nightly jobs (data refresh, bank sync, backups, the monthly memo) when Ivri isn't already running. Managed by Ivri.</Description></RegistrationInfo>
   <Triggers>
     ${t.join("\n    ")}
   </Triggers>

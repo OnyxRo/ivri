@@ -48,7 +48,7 @@ function onceFolder() {
 // spawn(exe, args, opts) like child_process.spawn; kill(child) ends it and its children
 function askOnce({ exe, prompt, system, model, spawn, kill, timeoutMs = 180000, cwd = onceFolder() }) {
   return new Promise((resolve, reject) => {
-    if (!exe) { reject(new Error("Claude Code isn't installed on this PC. Install it, or switch Ask to the Claude API in Settings")); return; }
+    if (!exe) { reject(new Error("Claude Code isn't installed on this PC. Install it from claude.com/claude-code")); return; }
     let out = "", err = "", done = false;
     let child;
     try { child = spawn(exe, onceArgs({ system, model }), { cwd, windowsHide: true, stdio: ["pipe", "pipe", "pipe"] }); }
