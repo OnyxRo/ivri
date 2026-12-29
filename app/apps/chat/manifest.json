@@ -1,0 +1,22 @@
+{
+  "id": "chat",
+  "label": "Ask",
+  "title": "Assistant",
+  "icon": "sparkle",
+  "secondary": "Ask anything",
+  "slot": "corner",
+  "order": 50,
+  "capabilities": [
+    "notify",
+    "network",
+    "store"
+  ],
+  "fullApps": [],
+  "panel": {
+    "width": 360,
+    "footer": null,
+    "sticky": true,
+    "dock": 0.1833,
+    "keepAlive": true
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "id": "google",
+  "label": "Google",
+  "icon": "google-logo",
+  "slot": "hidden",
+  "order": 95,
+  "capabilities": [
+    "external",
+    "network",
+    "store"
+  ],
+  "fullApps": [],
+  "panel": {
+    "script": null,
+    "footer": null
+  },
+  "settings": {
+    "emailWith": {
+      "type": "enum",
+      "values": [
+        "gmail",
+        "default"
+      ],
+      "default": "gmail",
+      "label": "Email opens in"
+    },
+    "calendarIcs": {
+      "type": "string",
+      "default": "",
+      "secret": true,
+      "label": "Calendar iCal address"
+    },
+    "clientId": {
+      "type": "string",
+      "default": "",
+      "label": "OAuth client ID"
+    },
+    "clientSecret": {
+      "type": "string",
+      "default": "",
+      "secret": true,
+      "label": "OAuth client secret"
+    }
+  }
+}

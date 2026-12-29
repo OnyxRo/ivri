@@ -1,0 +1,17 @@
+{
+  "id": "settings",
+  "label": "Settings",
+  "icon": "gear-six",
+  "slot": "bottom",
+  "secondary": "Ivri preferences",
+  "order": 90,
+  "capabilities": [
+    "settings"
+  ],
+  "fullApps": [
+    "homepage"
+  ],
+  "panel": {
+    "width": 340
+  }
+}

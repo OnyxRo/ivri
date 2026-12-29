@@ -1,0 +1,14 @@
+[project]
+name = "bg-control"
+version = "0.1.0"
+description = "Background screen control for Claude Code: drives Windows apps through UI Automation without the mouse, keyboard or window focus"
+requires-python = ">=3.12"
+dependencies = ["mcp==2.3.0", "uiautomation==2.0.29"]
+
+[project.scripts]
+bg-control = "bg_control:main"
+bg-control-auto = "bg_control:auto_main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"

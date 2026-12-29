@@ -1,0 +1,37 @@
+/* Video: quality and speed segments, the progress ring on a running download */
+.video .v-current { min-height: 48px; }
+.video .v-current .outline-btn[disabled] { opacity: 0.4; cursor: default; }
+.video .field .run-btn { flex: none; height: 24px; }
+.video .vseg { display: flex; gap: 4px; margin: 0 4px 8px; flex-wrap: wrap; }
+.video .vseg button { flex: 1; min-width: 34px; height: 28px; border-radius: 8px; border: 1px solid var(--hairline); font-size: 12px; color: var(--ink); }
+.video .vseg button:hover { background: var(--tint); }
+.video .vseg button.on { border-color: var(--accent); color: var(--accent); font-weight: 500; }
+.video .v-hint { font-size: 12px; line-height: 16px; color: var(--muted); margin: -2px 8px 6px; }
+.video .link-btn { border: 0; background: none; padding: 0 8px; font: inherit; font-size: 12px; color: var(--accent); cursor: pointer; display: flex; align-items: center; gap: 6px; margin-bottom: 8px; }
+.video .link-btn:hover { text-decoration: underline; }
+.video .row .acts.always { display: flex; }
+.video .job.failed .sc { white-space: normal; line-height: 14px; }
+.video .job.failed { height: auto; min-height: 48px; padding-top: 6px; padding-bottom: 6px; }
+.video .vring { width: 18px; height: 18px; transform: rotate(-90deg); overflow: visible; }
+.video .vring circle { fill: none; stroke-width: 2.2; }
+.video .vring .trk { stroke: var(--hairline); }
+.video .vring .bar { stroke: var(--accent); stroke-linecap: round; transition: stroke-dashoffset 300ms ease-out; }
+.video .vring.wait .trk { animation: vring-wait 1.4s ease-in-out infinite; }
+@keyframes vring-wait { 50% { stroke: var(--accent); opacity: 0.5; } }
+@media (prefers-reduced-motion: reduce) {
+  .video .vring .bar { transition: none; }
+  .video .vring.wait .trk { animation: none; }
+}
+.video .v-steps { margin: 6px 8px 8px 24px; padding: 0; font-size: 12px; line-height: 18px; color: var(--ink); }
+.video .v-helper .outline-btn { margin: 2px 8px 10px; }
+.video .v-helper .v-hint b { font-weight: 600; color: var(--ink); }
+.video .v-lctl button { display: flex; align-items: center; justify-content: center; gap: 4px; }
+.video .v-lctl button i { font-size: 15px; }
+.video .v-live .nm { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.video .job { height: auto; min-height: 48px; padding-top: 6px; padding-bottom: 6px; }
+.video .v-cmd { display: flex; align-items: center; gap: 2px; margin-top: 3px; }
+.video .v-cmd code { flex: 1; min-width: 0; font: 11px/16px "IBM Plex Mono", Consolas, monospace; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; user-select: text; }
+.video .v-cmd .ibtn { width: 20px; height: 20px; font-size: 13px; flex: none; }
+.video .v-jobs-h { display: flex; align-items: center; justify-content: space-between; }
+.video .v-jobs-h[hidden] { display: none; }
+.video .v-clear { font-size: 11px; text-transform: none; letter-spacing: 0; }

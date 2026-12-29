@@ -1,0 +1,22 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><link rel="stylesheet" href="popup.css"></head>
+<body>
+  <header><b>Ivri Video</b><span class="status"></span></header>
+  <section>
+    <div class="h">Speed</div>
+    <div class="speed"><button data-n="-0.1">&minus;</button><span class="cur">1x</span><button data-n="0.1">+</button></div>
+    <div class="presets"></div>
+    <div class="badge-row"><span>Badge on the video</span><button class="badge" aria-pressed="true">Shown</button></div>
+    <p class="hint">On any video: S slower, D faster, A back to 1x (again for your last speed; R does the same), Z and X skip 5 seconds (the right arrow skips ahead too), V hides or shows the badge.</p>
+  </section>
+  <section class="rec">
+    <div class="h">Record this tab</div>
+    <div class="rec-row"><button class="rec-btn">Record</button><span class="rec-state"></span></div>
+    <p class="hint">For a video with no download link (in a Claude chat or a signed-in page). Records this tab's picture and sound to an MP4 in Downloads, up to 60 minutes. Ivri has to be running. Alt+Shift+R starts and stops it too.</p>
+  </section>
+  <section>
+    <div class="h">Videos on this page</div>
+    <div class="list"><p class="hint">Looking...</p></div>
+  </section>
+  <script src="popup.js"></script>
+</body></html>

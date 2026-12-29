@@ -1,0 +1,10 @@
+{
+  "id": "tasks",
+  "label": "Tasks",
+  "icon": "check-square",
+  "secondary": "Your to-do list and inbox",
+  "order": 12,
+  "capabilities": ["store"],
+  "fullApps": [],
+  "panel": { "width": 320, "script": "panel.js", "style": "panel.css", "footer": "Tick an email off to archive it" }
+}

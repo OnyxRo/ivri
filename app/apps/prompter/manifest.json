@@ -1,0 +1,12 @@
+{
+  "id": "prompter",
+  "label": "Prompter",
+  "title": "Teleprompter",
+  "icon": "presentation",
+  "secondary": "Read remarks and testimony",
+  "order": 37,
+  "slot": "hidden",
+  "capabilities": ["store", "dialog"],
+  "fullApps": [],
+  "panel": { "width": 340, "script": "panel.js", "style": "panel.css", "footer": "Space pauses, arrows change speed and paragraph, Esc closes" }
+}

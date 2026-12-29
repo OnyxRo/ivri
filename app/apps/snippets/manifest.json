@@ -1,0 +1,11 @@
+{
+  "id": "snippets",
+  "label": "Snippets",
+  "icon": "text-aa",
+  "secondary": "Type /word and a space anywhere to paste saved text",
+  "order": 39,
+  "slot": "hidden",
+  "capabilities": ["store", "external"],
+  "fullApps": [],
+  "panel": { "width": 320, "script": "panel.js", "style": "panel.css", "footer": "Type a trigger like /sig and a space in any app and Espanso pastes the text" }
+}

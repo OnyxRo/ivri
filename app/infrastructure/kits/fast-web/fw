@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+# fast-web: Browser Harness and OpenCLI on the separate Chrome (@ROOT@).
+#   fw <<'PY' ... PY      run a Browser Harness script (helpers: do, look, text, js, ...)
+#   fw cli <site> <cmd>   run an OpenCLI site command
+#   fw show | hide | stop the Chrome window
+R="@ROOT@"
+ps1() { powershell -NoProfile -ExecutionPolicy Bypass -File "$R/chrome.ps1" "$@"; }
+case "$1" in show) ps1 -Show; exit;; hide) ps1 -Hide; exit;; stop) ps1 -Stop; exit;; esac
+(exec 3<>/dev/tcp/127.0.0.1/9377) 2>/dev/null || ps1 >/dev/null || exit 1
+export BU_CDP_URL=http://127.0.0.1:9377 OPENCLI_CDP_ENDPOINT=http://127.0.0.1:9377 BH_OWNER="${BH_OWNER:-claude}" \
+  BH_AGENT_WORKSPACE="$R/workspace" BH_TELEMETRY=0 BH_TAB_MARKER=0 PYTHONUTF8=1
+if [ "$1" = cli ]; then shift; exec opencli "$@"; fi
+exec browser-harness "$@"

@@ -1,0 +1,18 @@
+{
+  "id": "notify",
+  "label": "Notifications",
+  "icon": "bell",
+  "secondary": "Calls, renewals and reminders",
+  "order": 13,
+  "slot": "tools",
+  "capabilities": ["store", "notify", "external"],
+  "fullApps": [],
+  "panel": { "width": 340, "script": "panel.js", "style": "panel.css", "footer": null },
+  "settings": {
+    "quiet": { "type": "boolean", "default": false, "label": "Quiet: only calls pop up" },
+    "meetingLead": { "type": "number", "default": 5, "label": "Minutes before a call to ask Join" },
+    "renewalDays": { "type": "number", "default": 2, "label": "Days before a renewal to remind you" },
+    "toastSeconds": { "type": "number", "default": 8, "label": "Seconds a pop-up stays before it tucks into the tab" },
+    "hotkey": { "type": "string", "default": "", "label": "Shortcut that opens the tab to add a reminder (empty for none)" }
+  }
+}

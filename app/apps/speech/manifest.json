@@ -1,0 +1,10 @@
+{
+  "id": "speech",
+  "label": "Read aloud",
+  "icon": "speaker-high",
+  "slot": "hidden",
+  "order": 96,
+  "capabilities": ["external", "network"],
+  "fullApps": [],
+  "panel": { "width": 320, "script": null, "footer": null }
+}

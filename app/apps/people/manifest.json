@@ -1,0 +1,24 @@
+{
+  "id": "people",
+  "label": "People",
+  "icon": "users",
+  "secondary": "Click to search",
+  "order": 10,
+  "capabilities": [
+    "store",
+    "dialog",
+    "external",
+    "schedule"
+  ],
+  "fullApps": [],
+  "panel": {
+    "width": 320
+  },
+  "settings": {
+    "watchFolder": {
+      "type": "string",
+      "default": "",
+      "label": "Contacts folder"
+    }
+  }
+}

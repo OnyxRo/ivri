@@ -1,0 +1,24 @@
+/* Files: the progress ring on a running job, in place of a spinner.
+   Real progress fills the accent arc; an estimated one (Word, LibreOffice,
+   web pages) is drawn a little lighter. Before the first report the ring
+   breathes. */
+.files .pring { width: 18px; height: 18px; transform: rotate(-90deg); overflow: visible; }
+.files .pring circle { fill: none; stroke-width: 2.2; }
+.files .pring .trk { stroke: var(--hairline); }
+.files .pring .bar { stroke: var(--accent); stroke-linecap: round; transition: stroke-dashoffset 300ms ease-out; }
+.files .pring.est .bar { opacity: 0.75; }
+.files .pring.wait .trk { animation: pring-wait 1.4s ease-in-out infinite; }
+@keyframes pring-wait { 50% { stroke: var(--accent); opacity: 0.5; } }
+@media (prefers-reduced-motion: reduce) {
+  .files .pring .bar { transition: none; }
+  .files .pring.wait .trk { animation: none; }
+}
+
+/* The PDF tools grid (Stirling-PDF). The buttons reuse .tidy and .tbtn from renderer/style.css. */
+.files .pdf-tools { margin: 0 0 2px; }
+.files .pdf-tools .tbtn span { font-size: 12px; line-height: 14px; }
+.files .pdf-ask { display: flex; gap: 6px; align-items: center; margin: 4px 0 2px; }
+.files .pdf-ask .field { flex: 1; }
+.files .pdf-ask .run-btn { flex: none; }
+.files .pdf-hint { font-size: 12px; line-height: 16px; color: var(--muted); padding: 0 2px 2px; }
+/* Recently downloaded (video downloads): running and failed rows keep their buttons */

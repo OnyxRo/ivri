@@ -1,0 +1,22 @@
+{
+  "id": "files",
+  "label": "Files",
+  "icon": "folder-simple",
+  "secondary": "Convert, find or pin a file",
+  "order": 30,
+  "capabilities": [
+    "dialog",
+    "external",
+    "notify",
+    "servers",
+    "store"
+  ],
+  "fullApps": [
+    "stirlingPdf",
+    "paperless"
+  ],
+  "panel": {
+    "width": 320,
+    "style": "panel.css"
+  }
+}

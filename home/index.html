@@ -1,0 +1,957 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ivri Home</title>
+<link rel="icon" href="../app/renderer/ivri-mark.svg">
+<link rel="stylesheet" href="../app/node_modules/@fontsource/inter/400.css">
+<link rel="stylesheet" href="../app/node_modules/@fontsource/inter/500.css">
+<link rel="stylesheet" href="../app/node_modules/@phosphor-icons/web/src/light/style.css">
+<link rel="stylesheet" href="../app/node_modules/@phosphor-icons/web/src/regular/style.css">
+<style>
+/* Preview of the Ivri home app. Layout only, nothing is connected. */
+:root {
+  --bg: #eef0f8;
+  --bg-2: #e6e9f6;
+  --card: rgb(255 255 255 / 0.66);
+  --card-hover: rgb(255 255 255 / 0.9);
+  --frost: linear-gradient(160deg, rgb(236 239 252 / 0.8), rgb(228 232 248 / 0.66));
+  --ink: #292b31;
+  --muted: #6b6f84;
+  --faint: #9a9eb2;
+  --hairline: rgb(160 166 196 / 0.4);
+  --accent: #796cbf;
+  --accent-soft: rgb(121 108 191 / 0.12);
+  --tint: rgb(41 43 49 / 0.06);
+  --shadow: 0 1px 2px rgb(10 12 30 / 0.04), 0 8px 24px rgb(10 12 30 / 0.06);
+  --r-capsule: 22px; --r-card: 14px; --r-row: 10px;
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #10121c; --bg-2: #141726;
+    --card: rgb(30 33 50 / 0.6); --card-hover: rgb(38 41 62 / 0.85);
+    --frost: linear-gradient(160deg, rgb(30 32 48 / 0.85), rgb(22 24 38 / 0.75));
+    --ink: #e4e7f5; --muted: #a3a7bd; --faint: #6f7389;
+    --hairline: rgb(120 124 150 / 0.28);
+    --accent: #b5abfc; --accent-soft: rgb(181 171 252 / 0.12);
+    --tint: rgb(228 231 245 / 0.07);
+    --shadow: 0 1px 2px rgb(0 0 0 / 0.2), 0 8px 24px rgb(0 0 0 / 0.25);
+    color-scheme: dark;
+  }
+}
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; min-height: 100%; }
+/* No scrollbars anywhere in Home; the mouse wheel still scrolls */
+* { scrollbar-width: none; }
+*::-webkit-scrollbar { display: none; width: 0; height: 0; }
+body {
+  font-family: "Inter", system-ui, sans-serif; font-size: 13px; line-height: 18px;
+  color: var(--ink); -webkit-font-smoothing: antialiased; font-feature-settings: "tnum" 1;
+  background: radial-gradient(1200px 600px at 80% -10%, var(--accent-soft), transparent 60%), linear-gradient(var(--bg), var(--bg-2));
+  background-attachment: fixed;
+}
+button, input { font: inherit; color: inherit; }
+button { background: none; border: 0; padding: 0; cursor: pointer; }
+i[class^="ph"] { font-size: 18px; line-height: 1; }
+
+.tip small { color: var(--muted); font-size: 11px; margin-left: 6px; }
+
+/* ---------- Page ---------- */
+main { max-width: 920px; margin: 0 auto; padding: 40px 32px 48px 88px; }
+header { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 20px; }
+.clock { font-size: 28px; line-height: 32px; font-weight: 500; letter-spacing: -0.01em; }
+.date { color: var(--muted); margin-top: 4px; }
+.weather { display: flex; align-items: center; gap: 8px; color: var(--muted); }
+.head-right { display: flex; align-items: center; gap: 16px; }
+.gacct { max-width: 240px; }
+/* Restart: first click asks, second click within 3s quits and reopens Ivri */
+.ibtn.restart { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+.ibtn.restart span { display: none; font-size: 12px; white-space: nowrap; }
+.ibtn.restart.armed { width: auto; padding: 0 10px; color: var(--accent); background: var(--accent-soft); }
+.ibtn.restart.armed span { display: inline; }
+.gacct span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gacct.on { color: var(--muted); }
+
+.search {
+  display: flex; align-items: center; gap: 10px; height: 44px; padding: 0 14px; margin-bottom: 36px;
+  border-radius: 12px; background: var(--card); box-shadow: var(--shadow), 0 0 0 0.5px var(--hairline);
+}
+.search i { color: var(--faint); }
+.search input { flex: 1; border: 0; outline: 0; background: none; font-size: 14px; }
+.search input::placeholder { color: var(--faint); }
+.finder { position: relative; margin-bottom: 36px; z-index: 5; }
+.finder .search { margin-bottom: 0; }
+.results { position: absolute; left: 0; right: 0; top: 50px; max-height: 420px; overflow-y: auto; padding: 6px;
+  border-radius: 12px; background: var(--card-hover, var(--card)); backdrop-filter: blur(24px); box-shadow: var(--shadow), 0 0 0 0.5px var(--hairline); }
+.results[hidden] { display: none; }
+.appbar .ibtn[hidden] { display: none; }
+.results .rh { font-size: 11px; line-height: 16px; color: var(--faint); padding: 8px 10px 4px; }
+.results .res { display: flex; align-items: center; gap: 12px; width: 100%; height: 44px; padding: 0 10px; border-radius: 9px; text-align: left; }
+.results .res.sel, .results .res:hover { background: var(--tint); }
+.results .res img, .results .res .ri { flex: none; width: 28px; height: 28px; border-radius: 7px; object-fit: contain; }
+.results .res .ri { display: grid; place-items: center; background: var(--accent-soft); color: var(--accent); font-size: 16px; }
+.results .res .rn { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; }
+.results .res .rk { flex: none; font-size: 12px; color: var(--faint); }
+.results .none { padding: 12px 10px; color: var(--muted); }
+kbd { font: 11px "Inter", sans-serif; color: var(--faint); border: 1px solid var(--hairline); border-radius: 6px; padding: 2px 6px; }
+
+section { margin-bottom: 36px; }
+h2 { font-size: 12px; line-height: 16px; font-weight: 500; color: var(--muted); margin: 0 0 12px 2px; text-transform: none; }
+
+.grid { display: grid; gap: 12px; }
+.tools { grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); }
+/* Calendar and alerts stacked on the left, a tall task list on the right */
+.today { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; }
+.today > *, .today .stack > * { min-width: 0; }
+@media (max-width: 760px) { .today { grid-template-columns: minmax(0, 1fr); } }
+.today .stack { display: grid; gap: 12px; min-width: 0; }
+/* The calendar is only as tall as Tasks: the left column takes no height of its own
+   (contain: size), stretches to the row Tasks sets, and the calendar list scrolls inside. */
+.today .stack { align-self: stretch; contain: size; min-height: 240px; grid-template-rows: minmax(0, 1fr); }
+#calCard { display: flex; flex-direction: column; min-height: 0; }
+#calBody { flex: 1; min-height: 0; overflow-y: auto; }
+@media (max-width: 760px) { .today .stack { contain: none; min-height: 0; } #calBody { overflow-y: visible; } }
+/* Lists show in full and the page scrolls; no scroll box inside a card */
+/* Calendar rows: a color bar per calendar, the name only; click to open details */
+.wrow.ev { display: block; padding: 0; }
+.ev .evhead { display: flex; align-items: center; gap: 10px; padding: 6px 4px; width: 100%; min-width: 0; border-radius: 8px; }
+.ev .evhead:hover { background: var(--tint); }
+.ev .evhead .time { width: 64px; flex: none; white-space: nowrap; font-size: 12px; }
+.ev .evhead .txt { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ev .cbar { width: 3px; height: 16px; border-radius: 2px; background: var(--faint); flex: none; }
+.ev .evmore { display: none; padding: 2px 4px 10px 17px; color: var(--muted); font-size: 12px; line-height: 17px; }
+.ev.open .evmore { display: flex; flex-direction: column; gap: 6px; }
+.ev .evmore .acts { display: flex; gap: 6px; flex-wrap: wrap; }
+.ev .evmore .btn { height: 28px; font-size: 12px; padding: 0 10px; }
+.ev .vid { color: var(--accent); font-size: 14px; flex: none; }
+.ev.now .time { color: var(--accent); font-weight: 500; }
+/* Tasks card: your tasks and the Primary inbox in one list; done on an email = archived */
+.scroll .wrow.click { border-radius: 0; padding-left: 4px; padding-right: 4px; }
+.tasks .whead .gap { margin-left: auto; }
+.tasks .whead .more { margin-left: 4px; }
+.tasks .addtask { margin: 0 0 8px; }
+.trow.gone { opacity: 0.35; pointer-events: none; transition: opacity 0.2s; }
+/* Highlighted task: yellow, like a highlighter pen */
+.trow.hl { background: rgb(255 214 10 / 0.38); border-radius: 8px; }
+@media (prefers-color-scheme: dark) { .trow.hl { background: rgb(255 204 0 / 0.26); } }
+.trow .tacts { display: none; gap: 2px; flex: none; margin-left: auto; }
+.trow:hover .tacts { display: flex; }
+.trow .tacts button { width: 24px; height: 24px; border-radius: 7px; display: grid; place-items: center; color: var(--faint); }
+.trow .tacts button:hover { background: var(--card-hover); color: var(--ink); }
+.mrow .mic { color: var(--faint); font-size: 14px; flex: none; }
+.mrow:hover .mic { display: none; }
+.mbar { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 6px; font-size: 12px; color: var(--muted); }
+.mbar .btn { height: 26px; font-size: 12px; padding: 0 9px; gap: 6px; }
+.mbar .btn.warn { color: #c2453b; }
+.mnote { font-size: 12px; color: var(--muted); padding: 4px 0 6px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.mrow { position: relative; }
+/* Unread email: a slightly darker row instead of bold text */
+.mrow.unread { background: rgb(20 22 40 / 0.1); }
+.mrow.unread:hover { background: rgb(20 22 40 / 0.14); }
+@media (prefers-color-scheme: dark) { .mrow.unread { background: rgb(0 0 0 / 0.3); } .mrow.unread:hover { background: rgb(0 0 0 / 0.38); } }
+.mrow .macts { display: none; gap: 2px; flex: none; }
+.mrow:hover .macts, .mrow.ask .macts { display: flex; }
+.mrow:hover .small.mt { display: none; }
+.mrow .macts button { width: 24px; height: 24px; border-radius: 7px; display: grid; place-items: center; color: var(--faint); }
+.mrow .macts button:hover { background: var(--card-hover); color: var(--ink); }
+.mrow .macts button.warn:hover { color: #c2453b; }
+.mrow .macts button.busy { display: grid; color: var(--accent); }
+.mrow:has(button.busy) .macts { display: flex; }
+.mrow .macts button.busy i { animation: spin 0.9s linear infinite; }
+.mrow.gone { opacity: 0.35; pointer-events: none; transition: opacity 0.2s; }
+.mrow.sel { background: var(--accent-soft); }
+.mrow .pick { width: 14px; height: 14px; border-radius: 4px; border: 1.5px solid var(--faint); flex: none; display: grid; place-items: center; color: transparent; }
+.mrow.sel .pick { background: var(--accent); border-color: var(--accent); color: #fff; }
+.mrow .pick i { font-size: 10px; }
+.mask { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; padding: 4px 4px 8px 28px; font-size: 12px; color: var(--muted); }
+.mask .btn { height: 26px; font-size: 12px; padding: 0 9px; }
+.mask .btn.warn { color: #c2453b; }
+.today .tasks { align-self: stretch; }
+.apps { grid-template-columns: repeat(auto-fill, minmax(196px, 1fr)); }
+
+.card {
+  text-align: left; border-radius: var(--r-card); background: var(--card);
+  box-shadow: var(--shadow), 0 0 0 0.5px var(--hairline);
+  transition: background 140ms var(--ease), transform 140ms var(--ease);
+}
+button.card:hover { background: var(--card-hover); transform: translateY(-1px); }
+.ico { flex: none; width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent); }
+.name { font-weight: 500; font-size: 14px; line-height: 20px; }
+.desc { color: var(--muted); margin-top: 2px; }
+
+.app { display: flex; align-items: center; gap: 12px; padding: 12px 14px; }
+.app .ico { width: 32px; height: 32px; background: var(--tint); color: var(--muted); }
+.app .sub { color: var(--faint); font-size: 12px; }
+a.card { color: inherit; text-decoration: none; }
+a.card:hover { background: var(--card-hover); transform: translateY(-1px); }
+/* Installed apps: real icon color and a small ready dot */
+.app.live .ico { background: var(--accent-soft); color: var(--accent); }
+.app.live > span:nth-child(2) { flex: 1; }
+.ready { width: 6px; height: 6px; border-radius: 50%; background: #4caf7a; flex: none; }
+
+.widget { padding: 16px; }
+.whead { display: flex; align-items: center; gap: 8px; color: var(--muted); margin-bottom: 12px; }
+.whead i { font-size: 16px; }
+.wrow { display: flex; align-items: center; gap: 10px; padding: 6px 0; }
+.wrow + .wrow { border-top: 1px solid var(--hairline); }
+.time { color: var(--muted); width: 64px; flex: none; }
+.box { width: 14px; height: 14px; border-radius: 4px; border: 1.5px solid var(--faint); flex: none; }
+.quiet { color: var(--muted); padding: 6px 0; }
+
+/* Live Today cards */
+.whead .more { margin-left: auto; color: var(--accent); font-size: 12px; }
+.whead .more:hover { text-decoration: underline; }
+.whead .badge { font-size: 11px; color: var(--accent); background: var(--accent-soft); border-radius: 8px; padding: 0 6px; }
+.wrow.click { cursor: pointer; border-radius: 8px; }
+.wrow.click:hover { background: var(--tint); }
+.wrow .txt { flex: 1; min-width: 0; overflow: hidden; }
+.wrow .txt > div { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wrow .txt div:last-child:not(:first-child) { color: var(--muted); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wrow .one { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.day { color: var(--faint); font-size: 11px; font-weight: 500; margin: 10px 0 2px; }
+.day:first-of-type { margin-top: 0; }
+button.box { cursor: pointer; display: grid; place-items: center; color: transparent; }
+button.box:hover { border-color: var(--accent); }
+button.box.done { background: var(--accent); border-color: var(--accent); color: #fff; }
+button.box i { font-size: 10px; }
+.late { color: #c2453b; font-size: 12px; }
+.star { color: #d99a1e; font-size: 13px; }
+.addtask { display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 10px; margin-top: 10px; border-radius: 9px; background: var(--tint); }
+.addtask input { flex: 1; border: 0; outline: 0; background: none; }
+.addtask i { color: var(--faint); font-size: 15px; }
+.linkbtn { color: var(--accent); }
+.linkbtn:hover { text-decoration: underline; }
+.ics { display: flex; gap: 6px; margin-top: 8px; }
+.ics input { flex: 1; height: 30px; border-radius: 8px; border: 1px solid var(--hairline); background: var(--card); padding: 0 8px; outline: 0; min-width: 0; }
+.small { font-size: 12px; color: var(--muted); }
+
+/* Budget card: a full row under Calendar, Mail and Tasks */
+.today .budget { grid-column: 1 / -1; }
+.bcols { align-items: start; }
+.bcol .bchart { margin-top: 10px; }
+.bcol .rscroll { max-height: 150px; }
+.bgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 8px 28px; }
+.left { font-size: 26px; line-height: 32px; font-weight: 500; letter-spacing: -0.01em; }
+.left.neg { color: #c2453b; }
+.sub2 { color: var(--muted); font-size: 12px; margin: 2px 0 10px; }
+.bar { height: 4px; border-radius: 2px; background: var(--tint); margin-top: 4px; overflow: hidden; }
+.bar i { display: block; height: 100%; border-radius: 2px; background: var(--accent); }
+.bar i.warn { background: #d99a1e; }
+.bar i.over { background: #c2453b; }
+/* Budget card main view */
+.nwk { color: var(--faint); font-size: 11px; font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; }
+.nw { font-size: 40px; line-height: 46px; font-weight: 500; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.bline { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin-top: 14px; font-size: 13px; color: var(--muted); }
+.bline b { font-size: 20px; font-weight: 500; color: var(--ink); font-variant-numeric: tabular-nums; }
+.bpct { color: var(--accent); font-weight: 600; font-size: 15px; }
+.bbar { position: relative; height: 10px; border-radius: 5px; background: var(--tint); margin-top: 6px; }
+.bbar i { position: absolute; inset: 0 auto 0 0; border-radius: 5px; background: var(--accent); }
+.bbar i.over { background: #c2453b; }
+.bbar s { position: absolute; top: -3px; bottom: -3px; width: 2px; margin-left: -1px; background: var(--ink); border-radius: 1px; }
+.bbar + .sub2 { margin-top: 6px; }
+.rscroll { max-height: 128px; overflow-y: auto; padding-right: 4px; }
+.wrow.c { padding: 3px 0; font-size: 13px; }
+.wrow.c .txt div:last-child:not(:first-child) { font-size: 11px; }
+.bcharts { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 8px 28px; margin-top: 6px; }
+.bchart svg { display: block; width: 100%; height: auto; margin-top: 4px; }
+.bchart text { font-size: 10px; fill: var(--muted); }
+.bchart text.v { fill: var(--ink); }
+.bchart .key { font-weight: 400; margin-left: 6px; }
+.bchart .key i { display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin: 0 3px 0 8px; }
+.amt { flex: none; font-size: 12px; color: var(--muted); }
+.amt.in { color: #3f9a68; }
+.flag { color: #b8741a; font-size: 11px; }
+.bfoot { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--hairline); }
+.bfoot .spacer { flex: 1; }
+.whead .ibtn.sm { width: 24px; height: 24px; border-radius: 8px; }
+.whead .ibtn.sm i { font-size: 14px; }
+.whead .ibtn.sm.busy i { animation: spin 0.9s linear infinite; }
+.bsec { color: var(--faint); font-size: 11px; font-weight: 500; margin: 12px 0 2px; }
+.bsetup { display: flex; gap: 6px; margin-top: 8px; max-width: 420px; }
+.bsetup input { flex: 1; height: 30px; border-radius: 8px; border: 1px solid var(--hairline); background: var(--card); padding: 0 8px; outline: 0; min-width: 0; }
+.chips { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+.linkbtn.small { color: var(--accent); }
+footer { color: var(--faint); font-size: 12px; text-align: center; margin-top: 8px; }
+
+/* Spending patterns sheet */
+.spend { position: fixed; inset: 0; z-index: 12; display: none; background: rgb(10 12 30 / 0.18); }
+.spend.on { display: block; }
+.spend .sheet { position: absolute; top: 24px; bottom: 24px; left: max(96px, calc(50% - 520px)); right: max(16px, calc(50% - 520px));
+  border-radius: var(--r-capsule); background: var(--bg); box-shadow: 0 20px 50px rgb(10 12 30 / 0.25), 0 0 0 0.5px var(--hairline); display: flex; flex-direction: column; overflow: hidden; }
+.spend .shead { display: flex; align-items: center; gap: 10px; padding: 16px 20px 10px; }
+.spend .shead .title { font-size: 17px; font-weight: 500; flex: 1; }
+.spend .sbody { flex: 1; overflow: auto; padding: 4px 20px 24px; }
+.spend .sbody.frame { padding: 0; overflow: hidden; }
+.techhelp .sheet { bottom: auto; max-width: 560px; left: max(96px, calc(50% - 280px)); right: auto; width: calc(100% - 112px); }
+.techhelp h3 { font-size: 13px; font-weight: 500; margin: 16px 0 4px; }
+.techhelp ol { margin: 0; padding-left: 20px; line-height: 1.6; }
+.techhelp .threw { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; }
+.spend .dashframe { display: block; width: 100%; height: 100%; border: 0; background: transparent; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; }
+.tile { background: var(--card); border-radius: var(--r-card); padding: 12px 14px; box-shadow: 0 0 0 0.5px var(--hairline); }
+.tile .k { font-size: 12px; color: var(--muted); }
+.tile .v { font-size: 22px; line-height: 30px; font-weight: 500; letter-spacing: -0.01em; }
+.tile .d { font-size: 12px; color: var(--muted); }
+.sgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 10px; margin-top: 10px; }
+.sgrid .tile h3 { font-size: 13px; font-weight: 500; margin: 0 0 8px; }
+.cols { display: flex; align-items: flex-end; gap: 2px; height: 130px; }
+.cols .c { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; min-width: 0; }
+.cols .c .bw { flex: 1; width: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; }
+.cols .c .b { width: 70%; max-width: 44px; background: var(--accent); border-radius: 4px 4px 0 0; min-height: 1px; }
+.cols .c .b.part { background: repeating-linear-gradient(45deg, var(--accent) 0 3px, var(--accent-soft) 3px 6px); }
+.cols .c .lab { font-size: 11px; color: var(--muted); margin-top: 4px; white-space: nowrap; }
+.cols .c .val { font-size: 11px; color: var(--muted); margin-bottom: 3px; white-space: nowrap; }
+.hb { display: grid; grid-template-columns: minmax(90px, 32%) 1fr auto; align-items: center; gap: 6px 10px; font-size: 13px; }
+.hb .n { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hb .track { position: relative; height: 10px; }
+.hb .track i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--accent); border-radius: 0 4px 4px 0; }
+.hb .track u { position: absolute; top: -3px; bottom: -3px; width: 2px; background: var(--ink); opacity: 0.55; border-radius: 1px; }
+.hb .a { font-size: 12px; color: var(--muted); text-align: right; white-space: nowrap; }
+.spend .legend { font-size: 11px; color: var(--muted); display: flex; gap: 12px; margin-top: 8px; align-items: center; }
+.spend .legend .key { display: inline-block; width: 10px; height: 10px; border-radius: 2px; background: var(--accent); vertical-align: -1px; margin-right: 4px; }
+.spend .legend .key.part { background: repeating-linear-gradient(45deg, var(--accent) 0 3px, var(--accent-soft) 3px 6px); }
+.spend .legend .tick { display: inline-block; width: 2px; height: 12px; background: var(--ink); opacity: 0.55; vertical-align: -2px; margin-right: 4px; }
+
+/* ---------- Panel preview ---------- */
+.scrim { position: fixed; inset: 0; z-index: 8; background: rgb(10 12 30 / 0.12); opacity: 0; pointer-events: none; transition: opacity 180ms var(--ease); }
+.panel {
+  position: fixed; z-index: 9; top: 16px; bottom: 16px; right: 16px; width: 340px;
+  display: flex; flex-direction: column; border-radius: var(--r-capsule);
+  background: var(--frost); backdrop-filter: blur(24px) saturate(1.6);
+  box-shadow: 0 20px 50px rgb(10 12 30 / 0.18), 0 0 0 0.5px var(--hairline);
+  transform: translateX(24px); opacity: 0; pointer-events: none;
+  transition: transform 220ms var(--ease), opacity 180ms var(--ease);
+}
+.open .scrim { opacity: 1; pointer-events: auto; }
+.open .panel { transform: none; opacity: 1; pointer-events: auto; }
+.phead { display: flex; align-items: center; gap: 10px; padding: 16px 16px 12px; }
+.phead .title { font-size: 15px; line-height: 20px; font-weight: 500; flex: 1; }
+.ibtn { width: 30px; height: 30px; border-radius: 10px; display: grid; place-items: center; color: var(--muted); }
+.ibtn:hover { background: var(--tint); color: var(--ink); }
+.pbody { flex: 1; overflow: auto; padding: 4px 16px 16px; display: flex; flex-direction: column; gap: 14px; }
+.pfoot { padding: 10px 16px 14px; color: var(--faint); font-size: 11px; border-top: 1px solid var(--hairline); }
+
+.field { display: flex; align-items: center; gap: 8px; height: 36px; padding: 0 12px; border-radius: var(--r-row); background: var(--card); box-shadow: 0 0 0 0.5px var(--hairline); color: var(--faint); }
+.btn { height: 36px; padding: 0 14px; border-radius: var(--r-row); background: var(--card); box-shadow: 0 0 0 0.5px var(--hairline); display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+.btn:hover { background: var(--card-hover); }
+.btn.primary { background: var(--accent); color: #fff; box-shadow: none; }
+.row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.label { font-size: 12px; color: var(--muted); }
+.list { display: flex; flex-direction: column; }
+.item { display: flex; align-items: center; gap: 12px; padding: 8px; margin: 0 -8px; border-radius: var(--r-row); }
+.item:hover { background: var(--tint); }
+.avatar { width: 32px; height: 32px; border-radius: 50%; background: var(--accent-soft); color: var(--accent); display: grid; place-items: center; font-size: 12px; font-weight: 500; flex: none; }
+.item .meta { flex: 1; min-width: 0; }
+.item .meta div:last-child { color: var(--muted); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tags { display: flex; gap: 4px; margin-top: 4px; }
+.tag { font-size: 11px; line-height: 14px; padding: 2px 6px; border-radius: 6px; background: var(--tint); color: var(--muted); }
+.drop { border: 1.5px dashed var(--hairline); border-radius: var(--r-card); padding: 22px; text-align: center; color: var(--muted); display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.seg { display: inline-flex; padding: 3px; border-radius: 10px; background: var(--tint); align-self: flex-start; }
+.seg span { padding: 4px 12px; border-radius: 8px; font-size: 12px; color: var(--muted); }
+.seg span.on { background: var(--card-hover); color: var(--ink); box-shadow: 0 0 0 0.5px var(--hairline); }
+.bubble { padding: 10px 12px; border-radius: 12px; max-width: 85%; }
+.bubble.me { align-self: flex-end; background: var(--accent-soft); }
+.bubble.ai { background: var(--card); box-shadow: 0 0 0 0.5px var(--hairline); }
+.talk { width: 96px; height: 96px; border-radius: 50%; align-self: center; margin-top: 24px; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent); }
+.talk i { font-size: 32px; }
+.center { text-align: center; color: var(--muted); }
+.toggle { display: flex; align-items: center; justify-content: space-between; padding: 10px 0; }
+.toggle + .toggle { border-top: 1px solid var(--hairline); }
+.sw { width: 32px; height: 18px; border-radius: 9px; background: var(--hairline); position: relative; flex: none; }
+.sw::after { content: ""; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 50%; background: #fff; }
+.sw.on { background: var(--accent); }
+.sw.on::after { left: 16px; }
+.spacer { flex: 1; }
+
+
+/* ---------- Full app shown inside Home ---------- */
+/* The app itself is a native view the Ivri app lays over .stage */
+.appview { display: none; position: fixed; left: 80px; top: 0; right: 12px; bottom: 12px; flex-direction: column; }
+.in-app main { display: none; }
+.in-app .appview { display: flex; }
+.appbar { height: 60px; flex: none; display: flex; align-items: center; gap: 10px; padding: 0 4px; }
+.appbar .ico { width: 30px; height: 30px; border-radius: 9px; }
+.appbar .name { flex: 1; }
+.appbar .state { color: var(--muted); font-size: 12px; }
+.stage { flex: 1; border-radius: 14px; background: var(--card); box-shadow: var(--shadow), 0 0 0 0.5px var(--hairline);
+  display: grid; place-items: center; text-align: center; color: var(--muted); }
+.stage .msg { max-width: 340px; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.spin { width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--hairline); border-top-color: var(--accent); animation: spin 0.9s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+@media (max-width: 640px) { main { padding: 24px 16px 40px 80px; } }
+</style>
+</head>
+<body>
+
+<main>
+  <header>
+    <div>
+      <div class="clock" id="clock">2:30</div>
+      <div class="date" id="date">Thursday, November 5</div>
+    </div>
+    <div class="head-right">
+      <button class="ibtn restart" data-restart aria-label="Restart Ivri" title="Restart Ivri"><i class="ph-light ph-power"></i><span>Restart Ivri?</span></button>
+      <button class="btn gacct" id="gAcct" hidden><i class="ph-light ph-google-logo"></i><span id="gAcctTxt">Sign in to Google</span></button>
+    </div>
+  </header>
+
+  <div class="finder">
+    <label class="search">
+      <i class="ph-light ph-magnifying-glass"></i>
+      <input id="q" placeholder="Search Ivri apps and every app on this PC" autocomplete="off" spellcheck="false">
+      <kbd>Ctrl K</kbd>
+    </label>
+    <div class="results" id="results" hidden></div>
+  </div>
+
+  <section>
+    <h2>Today</h2>
+    <div class="grid today">
+      <div class="stack">
+        <div class="card widget" id="calCard">
+          <div class="whead"><i class="ph-light ph-calendar-blank"></i>Calendar<button class="more" data-app="calendar">Open</button></div>
+          <div id="calBody"><div class="quiet">Loading</div></div>
+        </div>
+      </div>
+      <div class="card widget tasks">
+        <div class="whead"><i class="ph-light ph-check-square"></i>Tasks<span class="badge" id="taskCount" hidden></span>
+          <span class="gap"></span>
+          <button class="ibtn sm" id="tRefresh" title="Check for new email" aria-label="Check for new email"><i class="ph-light ph-arrows-clockwise"></i></button>
+          <button class="more" data-open="tasks">Open</button></div>
+        <label class="addtask"><i class="ph-light ph-plus"></i><input id="addTask" placeholder="Add a task"></label>
+        <div class="mnote" id="taskNote" hidden></div>
+        <div id="taskBody"><div class="quiet">Loading</div></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Apps</h2>
+    <div class="grid apps">
+      <button class="card app live tool" data-infra><span class="ico"><i class="ph-light ph-robot"></i></span><span><div class="name">Infrastructure</div><div class="sub">What the assistant can do on this PC</div></span></button>
+      <button class="card app live tool" data-open="prompter"><span class="ico"><i class="ph-light ph-presentation"></i></span><span><div class="name">Teleprompter</div><div class="sub">Read remarks and testimony, scrolling at your pace</div></span></button>
+      <button class="card app live tool" data-techhelp><span class="ico"><i class="ph-light ph-screencast"></i></span><span><div class="name">Screen Control</div><div class="sub">Control someone's screen with Quick Assist</div></span></button>
+      <button class="card app live tool" data-open="snippets"><span class="ico"><i class="ph-light ph-text-aa"></i></span><span><div class="name">Snippets</div><div class="sub">Type /word in any app to paste saved text</div></span></button>
+      <button class="card app live" data-app="stirling-pdf"><span class="ico"><i class="ph-light ph-file-pdf"></i></span><span><div class="name">Stirling-PDF</div><div class="sub">PDF tools</div></span><span class="ready" title="Installed"></span></button>
+      <button class="card app live" data-app="yarr"><span class="ico"><i class="ph-light ph-rss"></i></span><span><div class="name">yarr</div><div class="sub">Reading</div></span><span class="ready" title="Installed"></span></button>
+      <button class="card app live" data-app="actual"><span class="ico"><i class="ph-light ph-wallet"></i></span><span><div class="name">Actual</div><div class="sub">Budget</div></span><span class="ready" title="Installed"></span></button>
+      <button class="card app live" data-app="vaultwarden"><span class="ico"><i class="ph-light ph-password"></i></span><span><div class="name">Vaultwarden</div><div class="sub">Passwords</div></span><span class="ready" title="Installed"></span></button>
+    </div>
+    <!-- On the capsule rail, so not shown here. Kept hidden so Home search still finds them. -->
+    <div hidden>
+      <button class="card tool" data-open="people"><span class="ico"><i class="ph-light ph-users"></i></span><span><div class="name">People</div><div class="desc">Find a contact, then email or call</div></span></button>
+      <button class="card tool" data-open="bookmarks"><span class="ico"><i class="ph-light ph-bookmark-simple"></i></span><span><div class="name">Bookmarks</div><div class="desc">Save the page you're on with tags</div></span></button>
+      <button class="card tool" data-open="files"><span class="ico"><i class="ph-light ph-folder-simple"></i></span><span><div class="name">Files</div><div class="desc">Turn any file into another format</div></span></button>
+      <button class="card tool" data-open="tasks"><span class="ico"><i class="ph-light ph-check-square"></i></span><span><div class="name">Tasks</div><div class="desc">Your to-do list, with new email added on its own</div></span></button>
+      <button class="card tool" data-open="ask"><span class="ico"><i class="ph-light ph-sparkle"></i></span><span><div class="name">Ask</div><div class="desc">Questions about this page or anything</div></span></button>
+    </div>
+  </section>
+
+</main>
+
+
+<section class="appview" aria-live="polite">
+  <div class="appbar">
+    <button class="ibtn" id="back" aria-label="Back to Home"><i class="ph-light ph-arrow-left"></i></button>
+    <span class="ico" id="appIco"><i class="ph-light ph-wallet"></i></span>
+    <span class="name" id="appName">App</span>
+    <span class="state" id="appState"></span>
+    <button class="ibtn" id="reload" aria-label="Reload" title="Reload (Ctrl R)"><i class="ph-light ph-arrow-clockwise"></i></button>
+    <button class="ibtn" id="popout" aria-label="Open in its own window" title="Open in its own window" hidden><i class="ph-light ph-arrow-square-out"></i></button>
+    <button class="ibtn restart" data-restart aria-label="Restart Ivri" title="Restart Ivri"><i class="ph-light ph-power"></i><span>Restart Ivri?</span></button>
+  </div>
+  <div class="stage"><div class="msg" id="stageMsg"></div></div>
+</section>
+
+<div class="scrim" data-close></div>
+<div class="spend techhelp" id="techhelp"><div class="sheet" role="dialog" aria-label="Screen Control">
+  <div class="shead"><i class="ph-light ph-screencast"></i><span class="title">Screen Control</span><button class="ibtn" id="thClose" title="Close"><i class="ph-light ph-x"></i></button></div>
+  <div class="sbody">
+    <p class="small">Help someone on their Windows PC with Quick Assist. They have to type your code and click Allow, so nothing happens without them.</p>
+    <div class="threw">
+      <button class="btn primary" id="thOpen"><i class="ph-regular ph-screencast"></i>Open Quick Assist</button>
+      <button class="btn" id="thCopy"><i class="ph-light ph-copy"></i>Copy steps to send them</button>
+      <span class="small" id="thNote"></span>
+    </div>
+    <h3>You</h3>
+    <ol>
+      <li>Click <b>Open Quick Assist</b>, then <b>Help someone</b>. Sign in with your Microsoft account the first time.</li>
+      <li>Read them the security code. It lasts 10 minutes.</li>
+      <li>When they've let you in, choose <b>Take full control</b>.</li>
+    </ol>
+    <h3>Them</h3>
+    <ol>
+      <li>Press the Windows key, type <b>Quick Assist</b> and open it.</li>
+      <li>Under <b>Get help</b>, type your code and click <b>Submit</b>.</li>
+      <li>Click <b>Allow</b> to share the screen, and <b>Allow</b> again for control.</li>
+    </ol>
+    <p class="small">Either of you can click <b>Leave</b> at the top to end it. On a Mac or Chromebook, use <a href="#" id="thCrd">Chrome Remote Desktop</a> instead: they click Generate Code under Get Support, and you enter it under Give Support.</p>
+  </div>
+</div></div>
+
+<aside class="panel" aria-live="polite">
+  <div class="phead"><span class="title" id="ptitle"></span><button class="ibtn" data-close aria-label="Close"><i class="ph-light ph-x"></i></button></div>
+  <div class="pbody" id="pbody"></div>
+  <div class="pfoot">Esc to close</div>
+</aside>
+
+<script src="../app/renderer/type-to-open.js"></script>
+<script>
+// Placeholder panels. Every button here is for looks only.
+const P = {
+  people: ["People", `
+    <div class="field"><i class="ph-light ph-magnifying-glass"></i>Search people</div>
+    <div class="list">
+      ${[["AL","Contact name","name@example.com"],["JM","Contact name","(617) 555-0100"],["RK","Contact name","name@example.com"],["SP","Contact name","(617) 555-0123"]]
+        .map(([i,n,d]) => `<div class="item"><span class="avatar">${i}</span><span class="meta"><div>${n}</div><div>${d}</div></span><button class="ibtn"><i class="ph-light ph-envelope-simple"></i></button><button class="ibtn"><i class="ph-light ph-phone"></i></button></div>`).join("")}
+    </div>
+    <div class="spacer"></div>
+    <button class="btn">Import Google Contacts</button>`],
+  bookmarks: ["Bookmarks", `
+    <button class="btn primary"><i class="ph-regular ph-plus"></i>Save this page</button>
+    <div class="field"><i class="ph-light ph-magnifying-glass"></i>Search bookmarks</div>
+    <div class="list">
+      ${[["Saved page title","example.com",["news","policy"]],["Another saved page","example.org",["housing"]],["A third bookmark","example.net",["reading","later"]]]
+        .map(([t,u,g]) => `<div class="item"><span class="meta"><div>${t}</div><div>${u}</div><div class="tags">${g.map(x=>`<span class="tag">${x}</span>`).join("")}</div></span></div>`).join("")}
+    </div>`],
+  files: ["Files", `
+    <div class="row2"><button class="btn">DOCX to PDF</button><button class="btn">PDF to DOCX</button></div>
+    <div class="drop"><i class="ph-light ph-upload-simple" style="font-size:22px"></i>Drop a file or click to choose</div>
+    <div class="label">Recent</div>
+    <div class="list">
+      ${["report.pdf","notes.docx","clip.mp3"].map(f => `<div class="item"><i class="ph-light ph-file"></i><span class="meta"><div>${f}</div><div>Converted today</div></span></div>`).join("")}
+    </div>`],
+  ask: ["Ask", `
+    <div class="seg"><span class="on">This page</span><span>Anything</span></div>
+    <div class="bubble me">Placeholder question</div>
+    <div class="bubble ai">Placeholder answer from Claude, streamed in as it's written.</div>
+    <div class="spacer"></div>
+    <div class="field"><span style="flex:1">Ask anything</span><i class="ph-light ph-paper-plane-right"></i></div>`],
+  settings: ["Settings", `
+    <div>
+      ${[["Start with Windows",false],["Follow the system theme",true],["Notification dots",true],["Type anywhere to ask",false],["Squeeze windows when a panel opens",false]]
+        .map(([t,on]) => `<div class="toggle"><span>${t}</span><span class="sw ${on?"on":""}"></span></div>`).join("")}
+    </div>
+    <div class="label">Claude API key</div>
+    <div class="field">Not set</div>`],
+};
+
+const root = document.documentElement;
+const title = document.getElementById("ptitle");
+const body = document.getElementById("pbody");
+
+// Inside the Ivri app these open the real panels; the mockups below are only
+// for viewing Home as a plain web page
+const REAL_PANEL = { people: "people", bookmarks: "bookmarks", files: "files", ask: "chat", settings: "settings", prompter: "prompter", tasks: "tasks", snippets: "snippets" };
+function open(key) {
+  if (host && host.openPanel && REAL_PANEL[key]) { host.openPanel(REAL_PANEL[key]).catch(() => {}); return; }
+  if (key === "home") return close();
+  let t, html;
+  if (key.startsWith("app:")) {
+    const [, name, desc, icon] = key.split(":");
+    t = name;
+    html = `<div class="drop"><i class="ph-light ph-${icon}" style="font-size:28px"></i><div>${desc}</div></div>
+      <button class="btn primary">Open ${name}</button>
+      <div class="center" style="font-size:12px">Opens in its own window. Not installed yet.</div>`;
+  } else if (P[key]) { [t, html] = P[key]; } else return;
+  title.textContent = t; body.innerHTML = html;
+  root.classList.add("open");
+}
+function close() {
+  root.classList.remove("open");
+}
+document.addEventListener("click", e => {
+  const o = e.target.closest("[data-open]"); if (o) { leaveApp(); return open(o.dataset.open); }
+  if (e.target.closest("[data-close]")) close();
+});
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape") close();
+  if (e.ctrlKey && e.key.toLowerCase() === "k") { e.preventDefault(); document.querySelector(".search input").focus(); }
+});
+
+
+// ---------- Full apps inside Home (only when running in the Ivri app) ----------
+const FULL = {
+  infrastructure: { name: "Infrastructure", icon: "robot", wait: "Opening", local: true, popTitle: "Open its folder" },
+  // One email from the Tasks card; its pop-out opens the email in Gmail instead
+  mail: { name: "Email", icon: "envelope-simple", wait: "Opening", local: true, popTitle: "Open in Gmail" },
+  actual: { name: "Actual", icon: "wallet", wait: "Starting Actual" },
+  "stirling-pdf": { name: "Stirling-PDF", icon: "file-pdf", wait: "Starting Stirling-PDF. The first open takes about half a minute" },
+  yarr: { name: "yarr", icon: "rss", wait: "Starting yarr" },
+  vaultwarden: { name: "Vaultwarden", icon: "password", wait: "Starting Vaultwarden" },
+  paperless: { name: "Paperless-ngx", icon: "archive", wait: "Starting Paperless-ngx. This takes about a minute" },
+};
+const host = window.ivriHome;
+let inApp = null;
+// Type to open (setting typeToOpen.enabled, checked in main): a key typed
+// with no text box focused goes to Ask's Quick ask box. Search stays on Ctrl+K.
+// Not while a tool page or a dialog is up.
+// Once started, spaces and Backspace follow too, until Ask takes the keyboard.
+let typedAt = 0;
+document.addEventListener("keydown", (e) => {
+  const T = window.IvriTypeToOpen;
+  if (!host || !host.typeToAsk || !T) return;
+  const blocked = !!inApp || root.classList.contains("open") || !!document.querySelector(".spend.on");
+  const ch = (!blocked && Date.now() - typedAt < 3000 && !T.isTextTarget(e.target) && T.followChar(e)) || T.opens(e, { blocked });
+  if (!ch) return;
+  e.preventDefault();
+  typedAt = Date.now();
+  host.typeToAsk(ch);
+});
+const $ = (id) => document.getElementById(id);
+function stage(html) { $("stageMsg").innerHTML = html; }
+// Gmail and Google Calendar open as Chrome tabs, where you're signed in to Google
+const GOOGLE_WEB = { gmail: ["openGmail", "https://mail.google.com/"], calendar: ["openCalendar", "https://calendar.google.com/"] };
+function enterApp(id, link, sub) {
+  if (GOOGLE_WEB[id]) {
+    if (!host) { window.open(link || GOOGLE_WEB[id][1]); return; }
+    (link ? host.call("google", "openUrl", link) : host.call("google", GOOGLE_WEB[id][0])).catch(() => {});
+    return;
+  }
+  const a = FULL[id];
+  close();
+  if (!host) {
+    title.textContent = a.name;
+    body.innerHTML = `<div class="drop"><i class="ph-light ph-${a.icon}" style="font-size:28px"></i><div>${a.name} opens inside Ivri Home when you start it from the Ivri app</div></div>`;
+    root.classList.add("open");
+    return;
+  }
+  inApp = id;
+  $("appName").textContent = a.name;
+  $("appIco").innerHTML = `<i class="ph-light ph-${a.icon}"></i>`;
+  $("appState").textContent = "";
+  $("popout").hidden = !a.local;
+  $("popout").title = a.popTitle || "Open in its own window";
+  $("popout").setAttribute("aria-label", a.popTitle || "Open in its own window");
+  stage(a.local ? "" : `<span class="spin"></span><div>${a.wait}</div>`);
+  root.classList.add("in-app");
+  host.openApp(id, sub);
+}
+function leaveApp() {
+  if (!inApp) return;
+  inApp = null;
+  root.classList.remove("in-app");
+  if (host) host.closeApp();
+}
+if (host) host.onStatus((m) => {
+  if (!inApp || (m.id && m.id !== inApp)) return;
+  if (m.state === "ready") { $("appState").textContent = ""; stage(""); }
+  if (m.state === "error") { $("appState").textContent = "Could not start"; stage(`<i class="ph-light ph-warning-circle" style="font-size:22px"></i><div>${m.message}</div>`); }
+});
+$("back").addEventListener("click", leaveApp);
+$("reload").addEventListener("click", () => host && host.reloadApp());
+// Pop out: the tool leaves Home and opens in its own window
+$("popout").addEventListener("click", () => { if (!inApp || !host || !host.popOut) return; inApp = null; root.classList.remove("in-app"); host.popOut().catch(() => {}); });
+for (const b of document.querySelectorAll("[data-restart]")) {
+  let timer = null;
+  b.addEventListener("click", () => {
+    if (!b.classList.contains("armed")) {
+      b.classList.add("armed");
+      timer = setTimeout(() => b.classList.remove("armed"), 3000);
+      return;
+    }
+    clearTimeout(timer);
+    b.querySelector("span").textContent = "Restarting";
+    if (host && host.restart) host.restart();
+  });
+}
+document.addEventListener("click", e => {
+  const t = e.target.closest("[data-app]"); if (t && !e.target.closest("[data-mtask]")) enterApp(t.dataset.app, t.dataset.link);
+  if (e.target.closest("[data-infra]") && host) enterApp("infrastructure");
+}, true);
+
+// ---------- Live Today cards (Tasks, Gmail, Calendar) ----------
+// Google sign-in opens a Chrome tab; a missing one-time setup is explained in the Mail card
+const errText = (err) => String(err && err.message || err).replace(/^Error invoking remote method '[^']+': (Error: )?/, "");
+async function gSignIn() {
+  let s = {};
+  try { s = await host.call("google", "status"); } catch {}
+  if (!s.setup && !s.clientFile) return gSetup();
+  try { await host.call("google", "signIn"); gNote("Finish signing in in the Chrome tab that just opened"); }
+  catch (err) { gSetup(errText(err)); }
+}
+function gNote(t) { tlNote(t); }
+// One-time Google setup, shown in Home's side panel
+function gSetup(msg) {
+  title.textContent = "Connect Google";
+  body.innerHTML = `
+    <div class="small">${msg ? escH(msg) + ". " : ""}Google only lets apps read your mail and calendar with a key from your own Google Cloud account. It's free and takes about five minutes, once.</div>
+    <div class="list">
+      <button class="item" data-gs="project"><span class="avatar">1</span><span class="meta"><div>Create a project</div><div>Name it Ivri</div></span></button>
+      <button class="item" data-gs="apis"><span class="avatar">2</span><span class="meta"><div>Turn on Gmail, Calendar and People</div><div>Pick the Ivri project, then Enable</div></span></button>
+      <button class="item" data-gs="consent"><span class="avatar">3</span><span class="meta"><div>Set up the consent screen</div><div>External, your email as contact, then Publish app</div></span></button>
+      <button class="item" data-gs="credentials"><span class="avatar">4</span><span class="meta"><div>Create an OAuth client</div><div>Type Desktop app, then Download JSON</div></span></button>
+    </div>
+    <button class="btn primary" id="gsFile">I downloaded it, connect</button>
+    <div class="label">Or paste the client ID and secret</div>
+    <input class="field" id="gsId" placeholder="....apps.googleusercontent.com" style="color:var(--ink)">
+    <input class="field" id="gsSecret" type="password" placeholder="Client secret" style="color:var(--ink)">
+    <button class="btn" id="gsSave">Save and sign in</button>
+    <div class="small" id="gsMsg"></div>`;
+  root.classList.add("open");
+  const say = (t) => { $("gsMsg").textContent = t; };
+  body.querySelectorAll("[data-gs]").forEach((b) => b.onclick = () => host.call("google", "openSetup", b.dataset.gs));
+  const go = async (fn) => { try { await fn(); say("Connected. Finish signing in in Chrome"); await host.call("google", "signIn"); setTimeout(close, 1500); } catch (err) { say(errText(err)); } };
+  $("gsFile").onclick = () => go(() => host.call("google", "useClientFile"));
+  $("gsSave").onclick = () => go(() => host.call("google", "setClient", $("gsId").value, $("gsSecret").value));
+}
+const escH = (t) => String(t ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const ymdL = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+function dayLabel(d) {
+  const t = new Date(); t.setHours(0, 0, 0, 0);
+  const x = new Date(d); x.setHours(0, 0, 0, 0);
+  const diff = Math.round((x - t) / 864e5);
+  if (diff <= 0) return "Today";
+  if (diff === 1) return "Tomorrow";
+  return x.toLocaleDateString([], diff < 7 ? { weekday: "long" } : { weekday: "short", month: "short", day: "numeric" });
+}
+const hm = (d) => new Date(d).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }).replace(/\s?([AP])M/i, (_, x) => " " + x.toLowerCase() + "m");
+
+// ---------- Tasks: your to-dos and your inbox in one list ----------
+// The Tasks app merges both. Ticking a task removes it; ticking an email
+// archives it in Gmail, and a reply brings it back. Click an email to open it.
+let tl = { items: [], signedIn: true };
+const mailThread = (id) => String(id).replace(/^mail:/, "");
+let tlBusy = false, tlTimer = 0;
+const tlTime = (at) => { if (!at) return ""; const d = new Date(at); return d.toDateString() === new Date().toDateString() ? hm(at) : d.toLocaleDateString([], { month: "short", day: "numeric" }); };
+function tlNote(text, undo) {
+  $("taskNote").hidden = false;
+  $("taskNote").innerHTML = `${escH(text)}${undo ? ` <button class="linkbtn" data-tundo>Undo</button>` : ""}`;
+  clearTimeout(tlTimer);
+  tlTimer = setTimeout(() => { $("taskNote").hidden = true; }, 6000);
+}
+function tlRow(t) {
+  const box = `<button class="box" data-tdone="${escH(t.id)}" title="${t.mail ? "Done. Archives it until someone replies" : "Done. Removes it"}" aria-label="Done"><i class="ph-regular ph-check"></i></button>`;
+  if (!t.mail) return `<div class="wrow trow${t.highlight ? " hl" : ""}" data-tid="${escH(t.id)}">${box}<span class="txt one">${escH(t.title)}</span><span class="tacts"><button data-thl="${escH(t.id)}" title="${t.highlight ? "Remove highlight" : "Highlight"}" aria-label="Highlight"><i class="ph-light ph-highlighter"></i></button></span></div>`;
+  const meta = [escH(t.from) + (t.count > 1 ? ` (${t.count})` : ""), tlTime(t.at)].filter(Boolean).join(", ");
+  return `<div class="wrow click trow mrow${t.unread ? " unread" : ""}" data-tid="${escH(t.id)}" title="Open the email">${box}
+    <span class="txt"><div class="one">${escH(t.title)}</div><div>${meta}</div></span>
+    <i class="ph-light ph-envelope-simple mic"></i>
+    <span class="macts">${t.addr ? `<button class="warn" data-tblock="${escH(t.id)}" title="Block ${escH(t.addr)}" aria-label="Block sender"><i class="ph-light ph-prohibit"></i></button>` : ""}</span></div>`;
+}
+// fresh: ask Gmail now instead of reusing the last copy of the inbox, so
+// mail archived in Gmail is already off the card when you come back to Home
+async function drawTasks(fresh = false) {
+  if (!host || tlBusy) return;
+  try { tl = await host.call("tasks", "list", { fresh }); } catch { $("taskBody").innerHTML = `<div class="quiet">Tasks isn't running</div>`; return; }
+  const items = tl.items || [];
+  $("taskCount").hidden = !items.length;
+  $("taskCount").textContent = String(items.length);
+  let html = items.length ? `<div class="scroll">${items.map(tlRow).join("")}</div>` : `<div class="quiet">Nothing to do. Add something above</div>`;
+  if (tl.error && tl.signedIn) html += `<div class="mnote">${escH(tl.error)}</div>`;
+  if (!tl.signedIn) html += `<div class="quiet">Sign in to Google and new email shows up here as tasks.</div><button class="btn primary" id="gIn"><i class="ph-light ph-google-logo"></i>Sign in to Google</button>`;
+  else if (tl.canModify === false) html += `<div class="mnote">Ivri can read your mail but not archive it yet. <button class="linkbtn" id="gMore">Allow it in Google</button></div>`;
+  $("taskBody").innerHTML = html;
+  if ($("gIn")) $("gIn").onclick = gSignIn;
+  if ($("gMore")) $("gMore").onclick = gSignIn;
+}
+$("addTask").addEventListener("keydown", async (e) => {
+  if (e.key !== "Enter" || !e.target.value.trim() || !host) return;
+  const v = e.target.value; e.target.value = "";
+  try { await host.call("tasks", "add", v); } catch (err) { tlNote(errText(err)); }
+  drawTasks();
+});
+document.addEventListener("click", async (e) => {
+  if (!host || !e.target.closest(".card.tasks")) return;
+  const hit = (sel) => e.target.closest(sel);
+  let b;
+  if (hit("[data-tundo]")) { $("taskNote").hidden = true; try { await host.call("tasks", "undo"); } catch (err) { tlNote(errText(err)); } return drawTasks(); }
+  if ((b = hit("[data-tdone]"))) {
+    const t = tl.items.find((x) => x.id === b.dataset.tdone); if (!t) return;
+    b.classList.add("done"); b.closest(".wrow").classList.add("gone");
+    tlBusy = true;
+    try { await host.call("tasks", "remove", t.id); tlNote(t.mail ? `Archived "${t.title}"` : `Removed "${t.title}"`, true); }
+    catch (err) { tlNote(errText(err)); }
+    tlBusy = false;
+    return drawTasks();
+  }
+  if ((b = hit("[data-thl]"))) { try { await host.call("tasks", "highlight", b.dataset.thl); } catch (err) { tlNote(errText(err)); } return drawTasks(); }
+  if ((b = hit("[data-tblock]"))) {
+    const t = tl.items.find((x) => x.id === b.dataset.tblock); if (!t) return;
+    $("taskBody").querySelectorAll(".mask").forEach((x) => x.remove());
+    b.closest(".wrow").insertAdjacentHTML("afterend", `<div class="mask">Block ${escH(t.addr)}? Their mail goes to the trash from now on.
+      <button class="btn warn" data-tblockyes="${escH(t.id)}">Block</button><button class="btn" data-tblockno>Cancel</button></div>`);
+    return;
+  }
+  if ((b = hit("[data-tblockyes]"))) {
+    const t = tl.items.find((x) => x.id === b.dataset.tblockyes);
+    try { await host.call("tasks", "blockSender", b.dataset.tblockyes); tlNote(`Blocked ${t ? t.addr : "the sender"}`); } catch (err) { tlNote(errText(err)); }
+    return drawTasks();
+  }
+  if (hit("[data-tblockno]")) { hit(".mask").remove(); return; }
+  if (hit("#tRefresh")) { const r = $("tRefresh"); r.classList.add("busy"); try { await host.call("tasks", "refresh"); } catch {} await drawTasks(); r.classList.remove("busy"); return; }
+  // An email opens in Ivri's own reader, inside Home
+  if ((b = hit(".mrow"))) enterApp("mail", null, "/" + mailThread(b.dataset.tid));
+});
+
+document.addEventListener("click", (e) => {
+  const h = e.target.closest("[data-ev]");
+  if (h) { h.parentElement.classList.toggle("open"); return; }
+  const j = e.target.closest("[data-join]");
+  if (j && host) host.call("google", "openUrl", j.dataset.join).catch(() => {});
+});
+
+async function drawCal() {
+  if (!host) return;
+  let r;
+  try { r = await host.call("google", "upcoming", 7); } catch (err) { r = { connected: false, events: [], error: err.message }; }
+  // Google didn't answer: try again in a minute rather than waiting five
+  clearTimeout(drawCal.retry);
+  if (r.stale || r.signedIn) drawCal.retry = setTimeout(drawCal, 60 * 1000);
+  if (!r.connected && r.signedIn) {
+    $("calBody").innerHTML = `<div class="quiet small">Couldn't reach Google Calendar (${escH(r.error || "no answer")}). Trying again in a minute.</div>`;
+    return;
+  }
+  if (!r.connected) {
+    $("calBody").innerHTML = `<div class="quiet small">${r.error ? escH(r.error) + ". " : ""}Sign in to Google to see your next events here. Or paste a calendar's "Secret address in iCal format".</div>
+      <div class="ics"><input id="icsIn" type="password" placeholder="https://calendar.google.com/calendar/ical/..." autocomplete="off"><button class="btn" id="icsGo">Link</button></div>`;
+    const go = async () => { const v = $("icsIn").value.trim(); if (!v) return; try { await host.call("google", "setCalendar", v); drawCal(); } catch (err) { $("icsIn").value = ""; $("icsIn").placeholder = String(err.message).replace(/^Error invoking remote method '[^']+': (Error: )?/, ""); } };
+    $("icsGo").onclick = go; $("icsIn").onkeydown = (e) => { if (e.key === "Enter") go(); };
+    return;
+  }
+  if (!r.events.length) { $("calBody").innerHTML = `<div class="quiet">Nothing on the calendar this week</div>`; return; }
+  let html = r.stale ? `<div class="quiet small">Couldn't reach Google just now, so this is the last copy. Trying again in a minute.</div>` : "", last = null;
+  for (const ev of r.events) {
+    const lbl = dayLabel(ev.allDay ? ev.start.slice(0, 10) + "T12:00:00" : ev.start);
+    if (lbl !== last) { html += `<div class="day">${lbl}</div>`; last = lbl; }
+    const now = Date.now(), on = !ev.allDay && new Date(ev.start) <= now && new Date(ev.end) > now;
+    const when = ev.allDay ? "All day" : `${hm(ev.start)} to ${hm(ev.end)}`;
+    html += `<div class="wrow ev${on ? " now" : ""}">
+      <div class="evhead click" data-ev><span class="cbar"${ev.color ? ` style="background:${escH(ev.color)}"` : ""}></span><span class="time">${ev.allDay ? "All day" : on ? "Now" : hm(ev.start)}</span><span class="txt one">${escH(ev.title)}</span>${ev.meet ? `<i class="ph-light ph-video-camera vid" title="${escH(ev.meetKind || "Video call")}"></i>` : ""}</div>
+      <div class="evmore"><div>${escH(when)}${ev.calendar ? ` · ${escH(ev.calendar)}` : ""}</div>${ev.location && !/^https?:/.test(ev.location) ? `<div>${escH(ev.location)}</div>` : ""}
+        <div class="acts">${ev.meet ? `<button class="btn primary" data-join="${escH(ev.meet)}"><i class="ph-light ph-video-camera"></i>Join ${escH(ev.meetKind || "call")}</button>` : ""}<button class="btn" data-app="calendar"${ev.url ? ` data-link="${escH(ev.url)}"` : ""}>Open in Calendar</button></div></div>
+    </div>`;
+  }
+  $("calBody").innerHTML = `<div class="scroll">${html}</div>`;
+}
+
+// Google account button in the header: Sign in, or who you're signed in as
+// (click then opens Gmail). Signing out is in Settings, Google.
+async function drawAcct() {
+  const b = $("gAcct");
+  let s = { signedIn: false };
+  try { s = await host.call("google", "status"); } catch {}
+  b.hidden = false;
+  b.classList.toggle("on", !!s.signedIn);
+  $("gAcctTxt").textContent = s.signedIn ? (s.email || "Signed in to Google") : "Sign in to Google";
+  b.title = s.signedIn ? "Open Gmail. Sign out in Settings, Google" : "Sign in once so Gmail, Calendar and mail counts work here";
+  b.onclick = () => (s.signedIn ? enterApp("gmail") : gSignIn());
+}
+
+// ---------- Screen Control (Windows Quick Assist) ----------
+const TH_STEPS = "To let me help on your computer:\n1. Press the Windows key, type Quick Assist and open it.\n2. Under Get help, type the code I give you and click Submit.\n3. Click Allow to share your screen, then Allow again when I ask for control.\nYou can click Leave at the top any time to end it.";
+function openTechHelp() { $("thNote").textContent = ""; $("techhelp").classList.add("on"); }
+function closeTechHelp() { $("techhelp").classList.remove("on"); }
+document.addEventListener("click", (e) => { if (e.target.closest("[data-techhelp]")) openTechHelp(); });
+$("thClose").onclick = closeTechHelp;
+$("techhelp").addEventListener("click", (e) => { if (e.target.id === "techhelp") closeTechHelp(); });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape" && $("techhelp").classList.contains("on")) { e.stopPropagation(); closeTechHelp(); } }, true);
+$("thOpen").onclick = () => { if (host && host.quickAssist) host.quickAssist(); else $("thNote").textContent = "Open Quick Assist from the Start menu."; };
+$("thCopy").onclick = async () => {
+  try { if (host && host.copy) await host.copy(TH_STEPS); else await navigator.clipboard.writeText(TH_STEPS); $("thNote").textContent = "Copied. Paste it in a text or email."; }
+  catch { $("thNote").textContent = "Couldn't copy."; }
+};
+$("thCrd").onclick = (e) => { e.preventDefault(); const u = "https://remotedesktop.google.com/support"; if (host) host.external(u); else window.open(u, "_blank"); };
+
+function drawLive() { drawTasks(true); drawCal(); drawAcct(); }
+if (host) {
+  drawLive();
+  setInterval(drawLive, 5 * 60 * 1000);
+  window.addEventListener("focus", () => { drawTasks(true); });
+  if (host.onEvent) host.onEvent((name, payload) => {
+    // A tool inside Home (the mail reader) or the overlay's Tasks panel opens another one here
+    if (name === "home:enter" && payload && FULL[payload.id]) { enterApp(payload.id, null, payload.sub || ""); return; }
+    if (name === "tasks:changed") drawTasks(); if (name === "google:changed") { drawCal(); drawAcct(); } });
+} else {
+  for (const id of ["calBody", "taskBody"]) $(id).innerHTML = `<div class="quiet">Shows live when opened from the Ivri app</div>`;
+}
+
+// The green dot means the app is on this PC. One that isn't says so.
+if (host && host.installed) for (const el of document.querySelectorAll("main .card.app[data-app]")) {
+  host.installed(el.dataset.app).then((r) => {
+    if (r.ok) return;
+    const dot = el.querySelector(".ready"); if (dot) dot.remove();
+    el.querySelector(".sub").textContent += ", not set up yet";
+    el.title = r.missing;
+  }).catch(() => {});
+}
+
+// Clock and date are real; everything else is placeholder.
+function tick() {
+  const d = new Date();
+  document.getElementById("clock").textContent = d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }).replace(/\s?[AP]M/i, "");
+  document.getElementById("date").textContent = d.toLocaleDateString([], { weekday: "long", month: "long", day: "numeric" });
+}
+tick(); setInterval(tick, 10000);
+
+// ---------- Search: Ivri tools, Your apps, and every app installed on the PC ----------
+let winApps = [], hits = [], sel = 0;
+async function loadWinApps() {
+  if (!host || !host.winApps) return;
+  try { winApps = await host.winApps(); } catch {}
+}
+// The Ivri tiles on this page, so search opens them exactly like a click
+function ivriItems() {
+  return [...document.querySelectorAll("main .card.tool, main .card.app")].map((el) => ({
+    kind: "ivri", name: el.querySelector(".name")?.textContent.trim() || "", el,
+    iconHtml: el.querySelector(".ico i")?.outerHTML || '<i class="ph-light ph-app-window"></i>',
+  })).filter((x) => x.name);
+}
+// Name starts with the query, then a word starts with it, then it appears anywhere
+function score(name, q) {
+  const n = name.toLowerCase();
+  if (n === q) return 0;
+  if (n.startsWith(q)) return 1;
+  if (n.split(/[\s\-_.()]+/).some((w) => w.startsWith(q))) return 2;
+  if (n.includes(q)) return 3;
+  return -1;
+}
+function findHits(q) {
+  q = q.trim().toLowerCase();
+  if (!q) return [];
+  const rank = (list) => list.map((x) => ({ x, s: score(x.name, q) })).filter((r) => r.s >= 0)
+    .sort((a, b) => a.s - b.s || a.x.name.length - b.x.name.length).map((r) => r.x);
+  return [...rank(ivriItems()).slice(0, 5), ...rank(winApps.map((a) => ({ kind: "win", ...a }))).slice(0, 12)];
+}
+function drawResults() {
+  const q = $("q").value, box = $("results");
+  if (!q.trim()) { box.hidden = true; return; }
+  hits = findHits(q);
+  if (sel >= hits.length) sel = 0;
+  let html = "", last = null;
+  hits.forEach((h, k) => {
+    if (h.kind !== last) { html += `<div class="rh">${h.kind === "ivri" ? "Ivri" : "Apps on this PC"}</div>`; last = h.kind; }
+    const pic = h.kind === "win" ? (h.icon ? `<img src="${h.icon}" alt="">` : `<span class="ri"><i class="ph-light ph-app-window"></i></span>`) : `<span class="ri">${h.iconHtml}</span>`;
+    html += `<button class="res${k === sel ? " sel" : ""}" data-hit="${k}">${pic}<span class="rn">${escH(h.name)}</span><span class="rk">${k === sel ? "Enter" : ""}</span></button>`;
+  });
+  if (!hits.length) html = `<div class="none">${host && !winApps.length ? "Still listing the apps on this PC. Try again in a moment." : `Nothing called "${escH(q.trim())}"`}</div>`;
+  box.innerHTML = html;
+  box.hidden = false;
+  box.querySelector(".res.sel")?.scrollIntoView({ block: "nearest" });
+}
+function openHit(h) {
+  if (!h) return;
+  $("q").value = ""; $("results").hidden = true; $("q").blur();
+  if (h.kind === "win") { if (host && host.launch) host.launch(h.id).catch(() => {}); return; }
+  h.el.click();
+}
+$("q").addEventListener("focus", () => { if (!winApps.length) loadWinApps().then(drawResults); });
+$("q").addEventListener("input", () => { sel = 0; drawResults(); });
+$("q").addEventListener("keydown", (e) => {
+  if (e.key === "ArrowDown") { e.preventDefault(); if (hits.length) { sel = (sel + 1) % hits.length; drawResults(); } }
+  else if (e.key === "ArrowUp") { e.preventDefault(); if (hits.length) { sel = (sel - 1 + hits.length) % hits.length; drawResults(); } }
+  else if (e.key === "Enter") { e.preventDefault(); openHit(hits[sel]); }
+  else if (e.key === "Escape") { $("q").value = ""; $("results").hidden = true; $("q").blur(); }
+});
+$("results").addEventListener("mousedown", (e) => e.preventDefault()); // keep focus in the box
+$("results").addEventListener("click", (e) => { const b = e.target.closest("[data-hit]"); if (b) openHit(hits[Number(b.dataset.hit)]); });
+$("q").addEventListener("blur", () => setTimeout(() => { $("results").hidden = true; }, 120));
+loadWinApps();
+</script>
+</body>
+</html>

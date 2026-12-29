@@ -1,0 +1,19 @@
+node_modules/
+*.log
+.DS_Store
+Thumbs.db
+
+# Big downloaded server builds
+app/servers/stirling-pdf/*.jar
+app/servers/yarr/*.exe
+
+# Paperless-ngx sign-in written by the installer
+app/servers/paperless/credentials.txt
+
+# Python bytecode
+__pycache__/
+
+
+# Claude Code agent worktrees
+.claude/worktrees/
+

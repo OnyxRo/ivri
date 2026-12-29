@@ -1,0 +1,17 @@
+{
+  "id": "bookmarks",
+  "label": "Bookmarks",
+  "icon": "bookmark-simple",
+  "secondary": "Double-click to save what you're on",
+  "dblclick": "quickSave",
+  "order": 20,
+  "capabilities": [
+    "store",
+    "clipboard",
+    "external"
+  ],
+  "panel": {
+    "width": 320,
+    "style": "panel.css"
+  }
+}

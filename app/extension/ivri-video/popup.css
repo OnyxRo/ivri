@@ -1,0 +1,31 @@
+:root { color-scheme: light dark; --ink: #1b1b1f; --muted: #6b6b76; --line: #e3e3e8; --accent: #4f5fe8; --bg: #fff; --tint: #f3f3f6; }
+@media (prefers-color-scheme: dark) { :root { --ink: #ececf1; --muted: #9a9aa6; --line: #33333a; --accent: #8c97ff; --bg: #1c1c20; --tint: #26262c; } }
+body { margin: 0; width: 320px; background: var(--bg); color: var(--ink); font: 13px/1.4 system-ui, "Segoe UI", sans-serif; }
+header { display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; border-bottom: 1px solid var(--line); }
+.status { font-size: 12px; color: var(--muted); }
+.status.up::before { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #2fb36d; margin-right: 6px; }
+section { padding: 10px 12px; }
+.h { font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin-bottom: 6px; }
+button { font: inherit; color: var(--ink); background: none; border: 1px solid var(--line); border-radius: 7px; height: 26px; padding: 0 9px; cursor: pointer; }
+button:hover { background: var(--tint); }
+button.on { border-color: var(--accent); color: var(--accent); }
+.speed { display: flex; align-items: center; gap: 8px; }
+.speed .cur { min-width: 52px; text-align: center; font-size: 18px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.presets { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 8px; }
+.presets button { flex: 1; padding: 0 4px; }
+.badge-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 10px; }
+.badge-row button { min-width: 72px; }
+.hint { color: var(--muted); font-size: 12px; margin: 8px 0 0; }
+.row { display: flex; align-items: center; gap: 8px; padding: 6px 0; border-top: 1px solid var(--line); }
+.row:first-child { border-top: 0; }
+.row .t { flex: 1; min-width: 0; }
+.row .n { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.row .s { font-size: 12px; color: var(--muted); }
+.rec-row { display: flex; align-items: center; gap: 10px; }
+.rec-btn { min-width: 84px; }
+.rec-btn.on { border-color: #e5484d; color: #e5484d; }
+.rec-state { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.rec-state.live { color: #e5484d; font-weight: 600; }
+.rec-state.live::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #e5484d; margin-right: 6px; animation: blink 1s steps(2) infinite; }
+@keyframes blink { 50% { opacity: .25; } }
+.msg { font-size: 12px; color: var(--accent); margin-top: 6px; min-height: 16px; }

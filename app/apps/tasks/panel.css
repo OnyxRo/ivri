@@ -1,0 +1,38 @@
+/* Tasks panel: one list, your tasks and your inbox */
+.tasks { display: flex; flex-direction: column; min-height: 0; }
+.tasks .add-task { margin-bottom: 4px; }
+.tasks .add-task input::placeholder { color: var(--muted); }
+.tasks .row { height: auto; min-height: 40px; padding: 6px 8px; }
+.tasks .row .nm { white-space: normal; overflow-wrap: anywhere; font-weight: 400; }
+.tasks .row.mail .nm { white-space: nowrap; }
+/* Unread email: a slightly darker row instead of bold text */
+.tasks .row.mail.unread { background: rgb(20 22 40 / 0.11); }
+.tasks .row.mail.unread:hover { background: rgb(20 22 40 / 0.15); }
+@media (prefers-color-scheme: dark) {
+  .tasks .row.mail.unread { background: rgb(0 0 0 / 0.3); }
+  .tasks .row.mail.unread:hover { background: rgb(0 0 0 / 0.38); }
+}
+.tasks .row.mail { cursor: pointer; }
+.tasks .tick { width: 18px; height: 18px; flex: none; border-radius: 50%; border: 1.5px solid var(--muted); display: grid; place-items: center; color: transparent; opacity: 0.8; }
+.tasks .tick:hover { border-color: var(--accent); opacity: 1; }
+.tasks .tick i { font-size: 11px; }
+.tasks .row.gone { opacity: 0.35; pointer-events: none; transition: opacity 200ms; }
+.tasks .row.gone .tick { background: var(--accent); border-color: var(--accent); color: #fff; }
+.tasks .row .src { color: var(--muted); font-size: 14px; flex: none; }
+.tasks .row.mail:hover .src { display: none; }
+.tasks .row .acts .ibtn { width: 24px; height: 24px; font-size: 14px; }
+.tasks .row .acts .warn:hover { color: #c2453b; }
+.tasks .ask { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 4px 8px 8px 38px; font-size: 12px; color: var(--muted); }
+.tasks .ask .warn { color: #c2453b; border-color: #c2453b; }
+.tasks .undo { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); padding: 2px 8px 6px; }
+.tasks .undo[hidden] { display: none; }
+.tasks .undo span { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tasks .sign { padding: 10px 8px; font-size: 12px; color: var(--muted); border-top: 1px solid var(--hairline); margin-top: 6px; }
+.tasks .row .nm[contenteditable="true"] { outline: 1px solid var(--accent); border-radius: 4px; padding: 0 3px; user-select: text; }
+/* Highlighted task: yellow, like a highlighter pen */
+.tasks .row.hl { background: rgb(255 214 10 / 0.38); }
+.tasks .row.hl:hover { background: rgb(255 214 10 / 0.48); }
+@media (prefers-color-scheme: dark) {
+  .tasks .row.hl { background: rgb(255 204 0 / 0.26); }
+  .tasks .row.hl:hover { background: rgb(255 204 0 / 0.34); }
+}

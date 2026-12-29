@@ -1,0 +1,18 @@
+{
+  "id": "video",
+  "label": "Video",
+  "icon": "film-strip",
+  "slot": "hidden",
+  "order": 25,
+  "capabilities": [
+    "store",
+    "notify",
+    "dialog",
+    "external",
+    "clipboard"
+  ],
+  "panel": {
+    "width": 320,
+    "style": "panel.css"
+  }
+}

@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: https: http:; frame-src 'self' about:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Email</title>
+<link rel="stylesheet" href="../../../node_modules/@fontsource/inter/400.css">
+<link rel="stylesheet" href="../../../node_modules/@fontsource/inter/500.css">
+<link rel="stylesheet" href="../../../node_modules/@fontsource/inter/600.css">
+<link rel="stylesheet" href="../../../node_modules/@phosphor-icons/web/src/light/style.css">
+<link rel="stylesheet" href="../../../node_modules/@phosphor-icons/web/src/regular/style.css">
+<link rel="stylesheet" href="reader.css">
+</head>
+<body>
+<header class="top">
+  <div class="titles">
+    <h1 id="subject">Loading</h1>
+    <div class="sub" id="count"></div>
+  </div>
+  <div class="actions" id="actions" hidden>
+    <button class="btn ghost" id="reply" title="Reply in a Gmail compose window"><i class="ph-light ph-arrow-bend-up-left"></i>Reply</button>
+    <button class="btn ghost" id="archive" title="Archive it in Gmail. A reply brings it back"><i class="ph-light ph-archive"></i>Archive</button>
+    <button class="btn ghost" id="gmail" title="Open this email in Gmail in Chrome"><i class="ph-light ph-arrow-square-out"></i>Open in Gmail</button>
+  </div>
+</header>
+<div class="status" id="status" hidden></div>
+<main class="msgs" id="msgs"></main>
+<script src="reader.js"></script>
+</body>
+</html>

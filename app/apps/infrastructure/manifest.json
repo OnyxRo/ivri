@@ -1,0 +1,10 @@
+{
+  "id": "infrastructure",
+  "label": "Infrastructure",
+  "icon": "robot",
+  "slot": "hidden",
+  "order": 97,
+  "capabilities": ["settings", "external"],
+  "fullApps": [],
+  "panel": { "width": 320, "script": null, "footer": null }
+}

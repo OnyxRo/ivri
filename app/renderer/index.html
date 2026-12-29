@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; media-src 'self' blob: mediastream:">
+  <title>Ivri</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="backdrop"></div>
+  <video id="screen" muted autoplay playsinline></video>
+
+  <div id="handle" aria-hidden="true"></div>
+
+  <nav id="rail" class="glass frost rim hit" aria-label="Ivri">
+    <button class="mark-btn" id="homeBtn" type="button" aria-label="Open Ivri Home" title="Ivri Home"><img class="mark" src="ivri-mark.svg" alt=""></button>
+    <ul id="tools"></ul>
+    <div class="corner" id="corner"></div>
+  </nav>
+
+  <div id="tab" class="glass frost hit">
+    <svg>
+      <path class="edge-line" fill="none" stroke="rgb(80 86 120 / 0.35)" stroke-width="2"/>
+      <path class="rim-line" fill="none" stroke="rgb(255 255 255 / 0.9)" stroke-width="1"/>
+    </svg>
+    <div class="tc"></div>
+  </div>
+
+  <section id="panel" class="glass regular rim hit"></section>
+
+
+  <script src="glass.js"></script>
+  <script src="luma.js"></script>
+  <script src="copytext.js"></script>
+  <script src="type-to-open.js"></script>
+  <script src="apps.js"></script>
+  <script src="overlay.js"></script>
+</body>
+</html>

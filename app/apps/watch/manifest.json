@@ -1,0 +1,14 @@
+{
+  "id": "watch",
+  "label": "Watched pages",
+  "icon": "eye",
+  "slot": "hidden",
+  "order": 97,
+  "capabilities": ["store", "external", "schedule"],
+  "fullApps": [],
+  "panel": { "width": 320, "script": null, "footer": null },
+  "settings": {
+    "ntfyTopic": { "type": "string", "default": "", "secret": true, "label": "ntfy topic for watched page changes (the one your phone subscribes to)" },
+    "ntfyServer": { "type": "string", "default": "https://ntfy.sh", "label": "ntfy server" }
+  }
+}

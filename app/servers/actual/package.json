@@ -1,0 +1,9 @@
+{
+  "name": "ivri-actual-server",
+  "private": true,
+  "description": "Actual Budget sync server, run in the background by Ivri Home",
+  "dependencies": {
+    "@actual-app/api": "26.11.0",
+    "@actual-app/sync-server": "26.11.0"
+  }
+}

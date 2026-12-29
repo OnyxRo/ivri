@@ -1,0 +1,31 @@
+BEGIN:VCARD
+VERSION:3.0
+FN:Sample Person
+N:Person;Sample;;;
+EMAIL;TYPE=INTERNET;TYPE=WORK:sample.person@example.com
+TEL;TYPE=CELL:+1 555 010 0140
+ORG:Example Department\, Unit 7;Fake Team
+TITLE:Pretend Manager
+item1.EMAIL;TYPE=INTERNET:sample.alt@example.org
+END:VCARD
+BEGIN:VCARD
+VERSION:4.0
+FN:Another Fakename
+N:Fakename;Another;;Dr.;
+TEL;VALUE=uri;TYPE="voice,home":tel:+1-555-010-0150
+NOTE:This line is long and folds onto
+ the next line in the export
+END:VCARD
+BEGIN:VCARD
+VERSION:2.1
+N;CHARSET=UTF-8;ENCODING=QUOTED-PRINTABLE:Fict=C3=ADcio;Ren=C3=A9e;;;
+FN;CHARSET=UTF-8;ENCODING=QUOTED-PRINTABLE:Ren=C3=A9e Fict=C3=ADcio
+TEL;CELL:555-010-0160
+EMAIL;HOME:renee@example.net
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:Folded Na
+ me Example
+EMAIL:folded@example.com
+END:VCARD
