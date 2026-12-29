@@ -179,7 +179,8 @@ function create(ctx) {
         let r;
         try { r = await syncGoogle(); }
         catch (err) {
-          if (/Couldn't reach Google/i.test(err.message)) return { skipped: err.message };
+          // No connection: the next hour picks it up, so it is not a failure
+          if (/Couldn.t reach Google|^fetch failed$/i.test(err.message)) return { skipped: "Couldn't reach Google" };
           throw err;
         }
         return r.skipped ? { skipped: r.skipped } : { message: syncWords(r) };
