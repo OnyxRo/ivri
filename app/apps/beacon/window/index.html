@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: file:">
+<title>Beacon Hill Data</title>
+<link rel="stylesheet" href="../../../node_modules/@fontsource/inter/400.css">
+<link rel="stylesheet" href="../../../node_modules/@fontsource/inter/500.css">
+<link rel="stylesheet" href="../../../node_modules/@fontsource/inter/600.css">
+<link rel="stylesheet" href="../../../node_modules/@phosphor-icons/web/src/light/style.css">
+<link rel="stylesheet" href="../../../node_modules/@phosphor-icons/web/src/regular/style.css">
+<link rel="stylesheet" href="../../../node_modules/@phosphor-icons/web/src/fill/style.css">
+<link rel="stylesheet" href="beacon.css">
+<link rel="stylesheet" href="public/public.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand"><i class="ph-light ph-bank"></i><span>Beacon Hill Data</span><span class="court" id="court"></span></div>
+  <div class="gsearch">
+    <i class="ph-light ph-magnifying-glass"></i>
+    <input id="gq" placeholder="Search bills, members, committees, hearings, campaign accounts" autocomplete="off" spellcheck="false">
+    <kbd>Ctrl K</kbd>
+    <div class="gresults" id="gresults" hidden></div>
+  </div>
+  <div class="fresh" id="fresh"></div>
+  <button class="ib toptoggle" id="toptoggle" title="Shrink the top bar"><i class="ph-light ph-caret-up"></i></button>
+</header>
+<nav class="tabs" id="tabs">
+  <span class="tab-group">Legislature</span>
+  <button data-tab="mine"><i class="ph-light ph-star"></i>My reps</button>
+  <button data-tab="bills" class="on"><i class="ph-light ph-scroll"></i>Bills</button>
+  <button data-tab="people"><i class="ph-light ph-users-three"></i>Committees and members</button>
+  <button data-tab="hearings"><i class="ph-light ph-calendar-dots"></i>Hearings</button>
+  <button data-tab="ocpf"><i class="ph-light ph-currency-circle-dollar"></i>Campaign money</button>
+  <button data-tab="rollcalls"><i class="ph-light ph-check-square-offset"></i>Roll calls</button>
+  <button data-tab="network"><i class="ph-light ph-graph"></i>Network</button>
+</nav>
+<main class="split">
+  <section class="pane list-pane" id="list"></section>
+  <section class="pane detail-pane" id="detail"></section>
+</main>
+<main class="board" id="board" hidden></main>
+<div class="tip" id="tip" hidden></div>
+<script src="../../../node_modules/force-graph/dist/force-graph.min.js"></script>
+<script src="getdata.js"></script>
+<script src="mine.js"></script>
+<script src="net-view.js"></script>
+<script src="beacon.js"></script>
+<script src="public/ui.js"></script>
+<script src="public/charts.js"></script>
+<script src="public/shell.js"></script>
+</body>
+</html>

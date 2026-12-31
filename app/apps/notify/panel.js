@@ -13,7 +13,7 @@ const on = (ev, fn) => window.ivri.apps.on("notify", ev, fn);
 const base = (document.currentScript && document.currentScript.src || "").replace(/panel\.js(\?.*)?$/, "");
 const LENS = { radius: 22, bezel: 24, scale: 22, blur: 1.5, saturate: 1.5, brightness: 1.03 };
 const ICON = { meeting: "video-camera", renewal: "arrows-clockwise", reminder: "bell-ringing", job: "clock-countdown", bill: "scroll", fix: "wrench", code: "key", page: "eye" };
-const SOURCE = { meeting: "Calendar", renewal: "Renewals", reminder: "Reminders", job: "Scheduled jobs", fix: "Claude Code", code: "Sign-up code", page: "Watched pages" };
+const SOURCE = { meeting: "Calendar", renewal: "Renewals", reminder: "Reminders", job: "Scheduled jobs", bill: "Beacon", fix: "Claude Code", code: "Sign-up code", page: "Watched pages" };
 const clock = (t) => new Date(t).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 

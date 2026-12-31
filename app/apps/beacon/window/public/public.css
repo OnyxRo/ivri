@@ -1,0 +1,98 @@
+/* Public data tabs inside Beacon Hill Data (elections, town finance, budget,
+   contracts, Boston, Congress, federal spending, the district map). Loaded
+   after beacon.css, which supplies the shared tokens and components. */
+#board[hidden], main.split[hidden] { display: none; }
+/* Group labels in the tab bar: Legislature, then Public data */
+.tabs { flex-wrap: wrap; align-items: center; }
+.tab-group { font-size: 11px; color: var(--faint); padding: 0 6px 0 4px; white-space: nowrap; min-width: 76px; }
+/* Public data starts its own row under the Legislature tabs */
+.tab-break { flex-basis: 100%; height: 0; }
+#board { flex: 1; overflow: auto; min-height: 0; padding: 14px 22px 60px; }
+.tabpane { max-width: 1480px; margin: 0 auto; }
+.tabpane > .blank { min-height: 50vh; }
+.controls { position: sticky; top: -14px; z-index: 10; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 10px 0; margin: -6px 0 6px;
+  background: linear-gradient(var(--bg) 70%, transparent); }
+.controls .label { font-size: 12px; color: var(--muted); }
+.controls .spacer { flex: 1; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+.grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+.grid2 > .sec, .grid3 > .sec { margin-top: 22px; min-width: 0; }
+@media (max-width: 1100px) { .grid2, .grid3 { grid-template-columns: 1fr; } }
+#board .sec h3 .hint { margin-left: auto; text-transform: none; letter-spacing: 0; }
+.lede { color: var(--muted); font-size: 12px; margin: 0 0 8px; }
+#board .hbar .hl { display: flex; justify-content: space-between; gap: 8px; min-width: 0; }
+#board .hbar .hl span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#board .hbar .hl .sub { font-size: 11px; color: var(--faint); white-space: nowrap; }
+table.t.sortable th { cursor: pointer; user-select: none; white-space: nowrap; }
+table.t.sortable th:hover { color: var(--ink); }
+table.t.sortable th i { font-size: 10px; margin-left: 3px; }
+#board table.t .sub { font-size: 11px; color: var(--faint); }
+.measured { overflow: hidden; }
+svg.map .shape { stroke: var(--bg); stroke-width: 0.5; }
+svg.map .shape:hover { stroke: var(--ink); stroke-width: 1.2; }
+svg.map .shape.pick { cursor: pointer; }
+.sp { position: relative; }
+.sp .field { width: 260px; }
+.sp-pop { position: absolute; z-index: 30; top: 36px; left: 0; width: 320px; max-height: 360px; overflow: auto; background: var(--card-solid);
+  border: 1px solid var(--hairline); border-radius: 12px; box-shadow: var(--shadow); padding: 6px; }
+.sp-pop button { display: flex; width: 100%; justify-content: space-between; gap: 10px; text-align: left; padding: 6px 8px; border-radius: 8px; }
+.sp-pop button:hover, .sp-pop button.sel { background: var(--accent-soft); }
+.sp-pop .sub { font-size: 11px; color: var(--faint); }
+.sp-pop .empty { padding: 8px; color: var(--muted); }
+.cand { display: flex; align-items: center; gap: 6px; }
+.win { color: var(--good); font-size: 11px; }
+.race-head { display: flex; gap: 12px; align-items: baseline; flex-wrap: wrap; }
+.race-head .d-title { margin: 0; }
+.swatch { display: inline-block; width: 9px; height: 9px; border-radius: 3px; vertical-align: -1px; margin-right: 5px; }
+#board table.t td.r { white-space: nowrap; }
+
+/* ---------- District map ---------- */
+:root { --k0: #6d5fc0; --k1: #2a8f8f; --k2: #c98a2b; --k3: #c2577a; --k4: #4f86d0; --k5: #6f9636; --k6: #96704d; --k7: #6b7584; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --k0: #ada2f7; --k1: #5cc3c3; --k2: #e8b25e; --k3: #ec8fae; --k4: #8db6f2; --k5: #a5c76a; --k6: #c9a27f; --k7: #a3acba; }
+}
+.dm-grid { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(300px, 1fr); gap: 16px; align-items: start; }
+.dm-grid > div > .sec:first-child { margin-top: 0; }
+.dm-detail { position: sticky; top: 56px; max-height: calc(100vh - 150px); overflow: auto; padding-right: 4px; }
+.dm-detail .sec { margin-top: 16px; }
+.dm-empty { height: 300px; display: grid; place-content: center; text-align: center; color: var(--faint); background: var(--card); border: 1px dashed var(--hairline); border-radius: var(--r-card); padding: 20px; }
+.dm-empty i { font-size: 26px; display: block; margin: 0 auto 8px; }
+.dm-head { display: flex; gap: 12px; align-items: flex-start; margin-bottom: 12px; }
+.dm-head .grow { flex: 1; min-width: 0; }
+.dm-head .chip { margin-top: 2px; }
+.dm-face { width: 52px; height: 52px; border-radius: 50%; object-fit: cover; object-position: center 20%; flex-shrink: 0; background: var(--tint); }
+.dm-face.none { display: grid; place-items: center; color: var(--faint); }
+.dm-face.none i { font-size: 22px; }
+.dm-sw { display: inline-block; width: 10px; height: 10px; border-radius: 3px; flex-shrink: 0; }
+.dm-terms { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; }
+.dm-chips { margin-bottom: 14px; }
+.dm-chips .chip > button:first-child { color: var(--ink); }
+.dm-chips .chip.on > button:first-child { color: var(--accent); }
+.dm-ramp { display: inline-block; width: 80px; height: 8px; border-radius: 4px; background: linear-gradient(90deg, var(--a), var(--b)); vertical-align: -1px; }
+#board .legend .dm-ramp::before, #board .legend .hint::before { display: none; }
+#board .legend { flex-wrap: wrap; align-items: center; }
+svg.map .shape.sel { stroke: var(--ink); stroke-width: 2.2; }
+.dm-heat-wrap { overflow-x: auto; }
+table.dm-heat { border-collapse: separate; border-spacing: 2px; font-size: 11px; font-variant-numeric: tabular-nums; }
+table.dm-heat td { min-width: 44px; height: 34px; text-align: center; border-radius: 5px; color: var(--ink); }
+table.dm-heat thead th { font-weight: 500; vertical-align: bottom; padding: 0 2px 4px; }
+table.dm-heat thead th button { color: var(--muted); font-size: 11px; writing-mode: vertical-rl; transform: rotate(180deg); white-space: nowrap; padding: 2px; border-radius: 6px; }
+table.dm-heat thead th button:hover, table.dm-heat thead th button.on { color: var(--accent); background: var(--accent-soft); }
+table.dm-heat th.dm-cl { text-align: left; font-weight: 400; min-width: 220px; max-width: 260px; padding: 4px 10px 4px 4px; }
+table.dm-heat tbody tr { cursor: pointer; }
+table.dm-heat tbody tr:hover th.dm-cl, table.dm-heat tbody tr.on th.dm-cl { background: var(--accent-soft); border-radius: 8px; }
+table.dm-heat th.dm-cl b { font-weight: 600; font-size: 12px; margin-left: 6px; }
+table.dm-heat th.dm-cl .sub { color: var(--muted); margin-top: 2px; }
+@media (max-width: 1100px) { .dm-grid { grid-template-columns: 1fr; } .dm-detail { position: static; max-height: none; } }
+table.dm-heat td.deep { color: var(--card-solid); }
+/* Chart notes: the unit above an axis, the scale under a map */
+.axis-label { font-size: 10px; color: var(--faint); margin: 0 0 2px 2px; }
+.legend .scale { display: inline-flex; align-items: center; gap: 6px; }
+.legend .scale::before, .legend .scale span::before, .legend .hint::before { content: none; display: none; }
+.legend .scale i { display: inline-block; width: 96px; height: 8px; border-radius: 4px; }
+/* Context under a number: percentile, state median, peers */
+.card .ctx { font-size: 11px; color: var(--faint); margin-top: 3px; white-space: pre-line; }
+.ctx-line { font-size: 11px; color: var(--faint); margin: -4px 0 12px; }
+.ctx-line b { font-weight: 500; color: var(--muted); }
+.ctx-line a { color: var(--muted); }
+.ctx-line a:hover { color: var(--accent); }

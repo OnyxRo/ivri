@@ -23,6 +23,7 @@ Ctrl+Alt+O shows or hides the capsule. Quit from the tray icon.
 | Notifications | Reminders in plain words: "call Maria at 3pm" |
 | Bookmarks | Save the page you're on, with suggested tags |
 | Teleprompter | Read a script on screen, kept out of screen shares |
+| Beacon Hill Data | Massachusetts bills, votes, hearings, campaign money, elections and budgets. Download the data once from its page (about 230 MB) and it stays current by itself |
 | Watched pages | Tells you when a web page changes (Settings) |
 | Infrastructure | Every way the assistant can use your PC, with guides it reads and a Set up button for each |
 | Screen Control | Help someone on their PC with Quick Assist |
@@ -47,6 +48,8 @@ Home marks these "not set up yet". Hover a tile to see what it needs.
 `%APPDATA%\ivri`. Delete that folder and Ivri starts fresh.
 
 Ask runs Claude Code in "open and read" mode. Settings can let it edit files too.
+
+Beacon's data is public records from the Legislature, OCPF, the Secretary of the Commonwealth, Mass.gov, Boston and Congress, with street addresses taken out. It is posted under this repo's "data" release and may have mistakes; check the source before relying on it.
 
 ## Changing it
 

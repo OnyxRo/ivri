@@ -24,6 +24,7 @@ const WEB = {};
 // tool says otherwise. A tool can be opened on one thing (an email):
 // the page gets it as its #hash, or as "local:show" when it's already open.
 const LOCAL = {
+  beacon: { file: "apps/beacon/window/index.html", preload: "apps/beacon/window/preload.js" },
   // What the assistant can use on this PC, and how (app/infrastructure)
   infrastructure: { file: "apps/infrastructure/window/index.html", preload: "apps/infrastructure/window/preload.js", popout: () => ["infrastructure", "openFolder", []] },
   // The mail reader: one Gmail thread. Its pop-out opens the thread in Gmail in Chrome.

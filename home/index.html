@@ -441,6 +441,7 @@ footer { color: var(--faint); font-size: 12px; text-align: center; margin-top: 8
       <button class="card app live" data-app="yarr"><span class="ico"><i class="ph-light ph-rss"></i></span><span><div class="name">yarr</div><div class="sub">Reading</div></span><span class="ready" title="Installed"></span></button>
       <button class="card app live" data-app="actual"><span class="ico"><i class="ph-light ph-wallet"></i></span><span><div class="name">Actual</div><div class="sub">Budget</div></span><span class="ready" title="Installed"></span></button>
       <button class="card app live" data-app="vaultwarden"><span class="ico"><i class="ph-light ph-password"></i></span><span><div class="name">Vaultwarden</div><div class="sub">Passwords</div></span><span class="ready" title="Installed"></span></button>
+      <button class="card app live" data-beacon><span class="ico"><i class="ph-light ph-bank"></i></span><span><div class="name">Beacon Hill Data</div><div class="sub">Bills, votes, money, elections, budgets</div></span><span class="ready" title="Installed"></span></button>
     </div>
     <!-- On the capsule rail, so not shown here. Kept hidden so Home search still finds them. -->
     <div hidden>
@@ -577,6 +578,7 @@ document.addEventListener("keydown", e => {
 
 // ---------- Full apps inside Home (only when running in the Ivri app) ----------
 const FULL = {
+  beacon: { name: "Beacon Hill Data", icon: "bank", wait: "Opening", local: true },
   infrastructure: { name: "Infrastructure", icon: "robot", wait: "Opening", local: true, popTitle: "Open its folder" },
   // One email from the Tasks card; its pop-out opens the email in Gmail instead
   mail: { name: "Email", icon: "envelope-simple", wait: "Opening", local: true, popTitle: "Open in Gmail" },
@@ -662,6 +664,8 @@ for (const b of document.querySelectorAll("[data-restart]")) {
 }
 document.addEventListener("click", e => {
   const t = e.target.closest("[data-app]"); if (t && !e.target.closest("[data-mtask]")) enterApp(t.dataset.app, t.dataset.link);
+  // Beacon Hill Data opens in its own window; Datasette keeps serving the same data in the background
+  if (e.target.closest("[data-beacon]") && host) enterApp("beacon");
   if (e.target.closest("[data-infra]") && host) enterApp("infrastructure");
 }, true);
 

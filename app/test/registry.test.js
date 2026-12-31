@@ -10,7 +10,7 @@ const APPS = path.join(__dirname, "..", "apps");
 test("the real apps folder loads with no errors, in capsule order", () => {
   const { apps, errors } = loadRegistry(APPS);
   assert.deepEqual(errors, []);
-  assert.deepEqual(apps.map((a) => a.id), ["people", "tasks", "notify", "bookmarks", "video", "files", "prompter", "snippets", "chat", "settings", "google", "speech", "infrastructure", "watch"]);
+  assert.deepEqual(apps.map((a) => a.id), ["people", "tasks", "notify", "bookmarks", "video", "files", "prompter", "beacon", "snippets", "chat", "settings", "google", "speech", "infrastructure", "watch"]);
   const files = apps.find((a) => a.id === "files");
   assert.equal(files.label, "Files");
   assert.equal(files.secondary, "Convert, find or pin a file");

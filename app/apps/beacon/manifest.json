@@ -1,0 +1,21 @@
+{
+  "id": "beacon",
+  "label": "Beacon Hill Data",
+  "icon": "bank",
+  "secondary": "Bills, votes, money, elections, budgets, Congress",
+  "click": "open",
+  "order": 38,
+  "slot": "hidden",
+  "capabilities": [
+    "store",
+    "external",
+    "servers",
+    "schedule"
+  ],
+  "fullApps": [],
+  "panel": {
+    "width": 280,
+    "footer": null,
+    "script": null
+  }
+}

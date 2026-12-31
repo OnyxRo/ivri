@@ -8,6 +8,7 @@ contextBridge.exposeInMainWorld("ivriHome", {
   popOut: () => ipcRenderer.invoke("home:pop-out"),
   reloadApp: () => ipcRenderer.invoke("home:reload-app"),
   restart: () => ipcRenderer.invoke("home:restart"),
+  openBeacon: (target) => ipcRenderer.invoke("beacon:open", target),
   onStatus: (fn) => ipcRenderer.on("home:status", (_e, msg) => fn(msg)),
   call: (app, method, ...args) => ipcRenderer.invoke("home:call", app, method, ...args),
   openPanel: (id) => ipcRenderer.invoke("home:panel", id),

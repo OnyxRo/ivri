@@ -38,7 +38,7 @@ function boot(t, extra = {}) {
 test("every app loads and registers app:<id>:<method> channels", (t) => {
   const { result, ipcMain } = boot(t);
   assert.deepEqual(result.errors, []);
-  assert.deepEqual(result.apps, ["people", "tasks", "notify", "bookmarks", "video", "files", "prompter", "snippets", "chat", "settings", "google", "speech", "infrastructure", "watch"]);
+  assert.deepEqual(result.apps, ["people", "tasks", "notify", "bookmarks", "video", "files", "prompter", "beacon", "snippets", "chat", "settings", "google", "speech", "infrastructure", "watch"]);
   const ch = ipcMain.channels();
   for (const c of ["app:files:convert", "app:files:targets", "app:files:pick", "app:files:view", "app:people:search", "app:chat:send", "app:core:manifests", "app:core:setSetting"]) {
     assert.ok(ch.includes(c), `${c} is registered`);
